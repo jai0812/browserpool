@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test plan | BrowserPool</title>
+<meta name="description" content="Test plan for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/test-plan.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/test-plan.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html">Simple guide</a></li><li><a href="technical-report.html">Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html">Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html">Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html">Experiments</a></li><li><a href="final-test-plan.html">Final test plan</a></li><li><a href="test-plan.html" aria-current=page>Test plan</a></li><li><a href="progress.html">Progress report</a></li><li><a href="development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="test-plan">
+Test plan</h1>
+<p>
+Results are from 2026-12-25 on an Apple M5 with 10 cores and 16 GB memory, using Python 3.12.16.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Command</th>
+<th>
+Contents</th>
+<th>
+Latest result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<code>make check</code></td>
+<td>
+Format, lint, types, all tests and coverage</td>
+<td>
+341 passed, 0 failed, 0 skipped; branch-aware coverage 94% overall and 97% for the simulator, policies, forecasting and evaluation</td>
+</tr>
+<tr>
+<td>
+<code>make test-deep</code></td>
+<td>
+48,000 random workloads, with every rule checked after every event</td>
+<td>
+6 of 6 runs passed</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+Test names start with the spec's test ID.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+IDs</th>
+<th>
+Topic</th>
+<th>
+File</th>
+<th>
+Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+T01–T08</td>
+<td>
+Traces and schema</td>
+<td>
+<code>tests/unit/test_traces.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T09–T18</td>
+<td>
+Lifecycle</td>
+<td>
+<code>tests/unit/test_lifecycle.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T19–T28</td>
+<td>
+Queue and deadlines</td>
+<td>
+<code>tests/unit/test_queueing.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T29–T37</td>
+<td>
+Capacity</td>
+<td>
+<code>tests/unit/test_capacity.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T38–T46</td>
+<td>
+Accounting</td>
+<td>
+<code>tests/unit/test_accounting.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T78, T79</td>
+<td>
+Random streams</td>
+<td>
+<code>tests/integration/test_reproducibility.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T64–T72</td>
+<td>
+Conventional policies</td>
+<td>
+<code>tests/unit/test_policies.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T76, T77, T81</td>
+<td>
+Repeatable runs, equal demand, replay from saved traces</td>
+<td>
+<code>tests/integration/test_runs.py</code>, <code>test_reproducibility.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T82–T84, T86, T88–T90</td>
+<td>
+Pipeline, clear errors, output schema, help, failures</td>
+<td>
+<code>tests/integration/test_runs.py</code></td>
+<td>
+Pass, without model training</td>
+</tr>
+<tr>
+<td>
+T47–T63</td>
+<td>
+Inputs, leakage, models, saving, calibration, data separation</td>
+<td>
+<code>tests/unit/test_forecasting.py</code>, <code>tests/integration/test_forecast_study.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T73–T75</td>
+<td>
+Model fallback and drift guard</td>
+<td>
+<code>tests/unit/test_predictive.py</code>, <code>tests/integration/test_forecast_tapes.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+Phase 5</td>
+<td>
+Intervals, claims, frozen settings, single opening of held-out data</td>
+<td>
+<code>tests/unit/test_intervals.py</code>, <code>tests/integration/test_final.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+Phase 5</td>
+<td>
+Changed assumptions, other prices, retuning, development data only</td>
+<td>
+<code>tests/integration/test_sensitivity.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T91–T98</td>
+<td>
+API: health, typed requests, refusals, repeat keys, results, metrics, few labels</td>
+<td>
+<code>tests/integration/test_api.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T109–T114</td>
+<td>
+Browser demo with a pretend browser: own process and profile, clean-up, one at a time</td>
+<td>
+<code>tests/unit/test_browser_demo.py</code></td>
+<td>
+Pass; real Chrome was run once by hand (E12)</td>
+</tr>
+<tr>
+<td>
+T115–T120 in part</td>
+<td>
+No outside addresses, local listening only, no passwords, known files only</td>
+<td>
+<code>tests/integration/test_api.py</code>, <code>tests/unit/test_monitoring.py</code></td>
+<td>
+Pass</td>
+</tr>
+<tr>
+<td>
+T80, T85, T87, T99–T108, T121, T122</td>
+<td>
+Remaining units, stress and packaging tests</td>
+<td>
+Not written as named tests</td>
+<td>
+No container was built</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="evidence-beyond-the-required-cases">
+Evidence beyond the required cases</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Check</th>
+<th>
+Independent source</th>
+<th>
+Tolerance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Ready time of every request with a fixed boot time</td>
+<td>
+Textbook recursion for first-come service</td>
+<td>
+Exact, to the microsecond</td>
+</tr>
+<tr>
+<td>
+Waiting probability and mean wait</td>
+<td>
+Erlang C formula</td>
+<td>
+4 standard errors over 12 runs, each error under 5%</td>
+</tr>
+<tr>
+<td>
+Browser-seconds in each state</td>
+<td>
+Sum over request data</td>
+<td>
+Exact</td>
+</tr>
+<tr>
+<td>
+Planted bugs: browser reuse, double assignment, early release, lost order, wrong deadline rule, missing charge</td>
+<td>
+The checks themselves</td>
+<td>
+Each must be detected</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="not-covered">
+Not covered</h2>
+<ul>
+<li>
+The exact recursion needs fixed boot times, so random boot times are checked by invariants and hand-worked cases only.</li>
+<li>
+Theory checks use one browser profile and no cancellations, deadlines or failures.</li>
+</ul>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>

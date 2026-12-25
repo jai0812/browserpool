@@ -1,0 +1,2 @@
+User-agent: *
+Sitemap: https://browserpool.sharmajai.com/sitemap.xml

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model card | BrowserPool</title>
+<meta name="description" content="Model card for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/model-card.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/model-card.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html">Simple guide</a></li><li><a href="technical-report.html">Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html">Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html">Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html" aria-current=page>Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html">Experiments</a></li><li><a href="final-test-plan.html">Final test plan</a></li><li><a href="test-plan.html">Test plan</a></li><li><a href="progress.html">Progress report</a></li><li><a href="development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="model-card-demand-forecasts">
+Model card: demand forecasts</h1><details><summary>On this page</summary><ul class=toc><li><a href="#models">Models</a></li><li><a href="#data-and-inputs">Data and inputs</a></li><li><a href="#results">Results</a></li><li><a href="#use-in-scaling-policies">Use in scaling policies</a></li><li><a href="#known-weaknesses">Known weaknesses</a></li><li><a href="#saved-models">Saved models</a></li></ul></details>
+<p>
+<strong>Status:</strong> research. These models have been tested only on simulated demand, including one final test on held-out data.</p>
+<p>
+<strong>Task:</strong> predict how many browser requests will arrive in the next 15, 30, 60 and 120 seconds. Each model gives five levels, from the median (50%) to a near-worst case (99%), so a controller can choose how cautious to be.</p>
+<p>
+<strong>Not for:</strong> real traffic without new validation, billing, or predicting how long sessions last.</p>
+<h2 id="models">
+Models</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+ID</th>
+<th>
+Name in code</th>
+<th>
+Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+–</td>
+<td>
+<code>constant</code></td>
+<td>
+Average training demand</td>
+</tr>
+<tr>
+<td>
+M0</td>
+<td>
+<code>persistence</code></td>
+<td>
+The latest 15 seconds continue</td>
+</tr>
+<tr>
+<td>
+M1</td>
+<td>
+<code>seasonal_naive</code></td>
+<td>
+Same local time on earlier days. The chosen version averages up to seven days of the same kind (weekday or weekend) over a slightly wider window</td>
+</tr>
+<tr>
+<td>
+M2</td>
+<td>
+<code>ewma</code></td>
+<td>
+Decaying average, the same estimate used by the target-tracking policy</td>
+</tr>
+<tr>
+<td>
+M3</td>
+<td>
+<code>poisson_linear</code></td>
+<td>
+Poisson regression</td>
+</tr>
+<tr>
+<td>
+M4</td>
+<td>
+<code>tree_poisson</code></td>
+<td>
+LightGBM predicting the average, plus a measured spread</td>
+</tr>
+<tr>
+<td>
+M5</td>
+<td>
+<code>tree_quantile</code></td>
+<td>
+LightGBM predicting each level directly</td>
+</tr>
+<tr>
+<td>
+M6</td>
+<td>
+any of the above, calibrated</td>
+<td>
+Levels shifted to match recent coverage</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="data-and-inputs">
+Data and inputs</h2>
+<ul>
+<li>
+<strong>Training:</strong> the first 28 days of each simulated customer, one model per horizon. The last 7 of those days set the number of trees or the spread; the model is then refitted on all 28.</li>
+<li>
+<strong>Inputs:</strong> 31 features from past demand and the local calendar, listed in <code>forecasting/features.py</code>. They use no information about the pool, so one forecast can serve every policy.</li>
+<li>
+<strong>Delay and gaps:</strong> an input uses only counts already published. Missing counts are never treated as zero.</li>
+</ul>
+<h2 id="results">
+Results</h2>
+<p>
+See <a href="results-forecasts.html">the report</a> and <a href="experiments.html">E02</a>. Coverage of the 95% level was within about 1 percentage point of ideal for the chosen models.</p>
+<h2 id="use-in-scaling-policies">
+Use in scaling policies</h2>
+<p>
+Models are retrained each day on the previous 28 days. In the final test, policies using these forecasts cut the cost above cold start by 10% to 37% on random surges, scheduled batches and the combined scenario. On most other known demand they made little or no difference (<a href="experiments.html">E03</a>). Lower forecast error did not always mean lower cost.</p>
+<p>
+Under other start-up times, traffic and prices, savings on batches and combined demand mostly survived, while random surges were less certain (<a href="experiments.html">E08</a>). Policy settings must be tuned again when traffic or start-up times change.</p>
+<p>
+If a forecast is missing, invalid or out of date, the policy falls back to cautious target tracking.</p>
+<h2 id="known-weaknesses">
+Known weaknesses</h2>
+<ul>
+<li>
+<strong>Lasting changes in demand:</strong> after demand rose 2.5 times (W05), every learned model did worse than the moving average, because none had been retrained. In Phase 4 a drift guard hands control to target tracking when this happens; daily retraining alone changed little.</li>
+<li>
+<strong>Surprise surges:</strong> models can notice a surge that has begun, but cannot predict its start.</li>
+<li>
+<strong>Busy moments:</strong> in W14, the chosen model's 95% level covered 93.9% of outcomes at the busiest times.</li>
+</ul>
+<h2 id="saved-models">
+Saved models</h2>
+<p>
+Models are stored as JSON, which cannot run code when opened. Loading fails if the features or levels differ from the current version.</p>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>

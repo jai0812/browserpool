@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture | BrowserPool</title>
+<meta name="description" content="Architecture for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/architecture.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/architecture.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html">Simple guide</a></li><li><a href="technical-report.html">Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html" aria-current=page>Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html">Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html">Experiments</a></li><li><a href="final-test-plan.html">Final test plan</a></li><li><a href="test-plan.html">Test plan</a></li><li><a href="progress.html">Progress report</a></li><li><a href="development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="architecture">
+Architecture</h1><details><summary>On this page</summary><ul class=toc><li><a href="#browser-lifecycle">Browser lifecycle</a></li><li><a href="#order-of-simultaneous-events">Order of simultaneous events</a></li><li><a href="#shared-rules-for-every-policy">Shared rules for every policy</a></li><li><a href="#conventional-policies">Conventional policies</a></li><li><a href="#predictive-policies">Predictive policies</a></li><li><a href="#how-a-comparison-stays-fair">How a comparison stays fair</a></li><li><a href="#forecasting">Forecasting</a></li><li><a href="#local-service">Local service</a></li></ul></details>
+<p>
+Implemented so far: demand traces, the event engine, cost accounting, conventional and predictive policies, fair comparisons, demand forecasting, the command line, a local API with live metrics, and a real-browser measurement.</p>
+<div class="chart" tabindex="0" role="group" aria-label="System design. Scenarios generate demand. The engine runs the pool and shows the autoscaler only what an operator could see. The autoscaler replies with starts and retirements. A ledger records cost and service, which feed the comparison and dashboard."><svg viewBox="0 0 1120 520" style="min-width:806px" role="img" aria-label="System design. Scenarios generate demand. The engine runs the pool and shows the autoscaler only what an operator could see. The autoscaler replies with starts and retirements. A ledger records cost and service, which feed the comparison and dashboard."><defs><marker id="tip-system" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="tip"/></marker></defs><rect x="20" y="20" width="250" height="480" rx="10" class="zone"/><text x="36" y="46" text-anchor="start" class="zonename">Demand</text><rect x="300" y="20" width="480" height="480" rx="10" class="zone"/><text x="316" y="46" text-anchor="start" class="zonename">Every 15 seconds</text><rect x="810" y="20" width="290" height="480" rx="10" class="zone"/><text x="826" y="46" text-anchor="start" class="zonename">Evidence</text><rect x="45" y="70" width="200" height="78" rx="6" class="box "/><text x="145.0" y="105.0" text-anchor="middle" class="name ">Scenario</text><text x="145.0" y="126.0" text-anchor="middle" class="note ">demand, limits, prices</text><rect x="45" y="200" width="200" height="78" rx="6" class="box "/><text x="145.0" y="235.0" text-anchor="middle" class="name ">Trace generator</text><text x="145.0" y="256.0" text-anchor="middle" class="note ">one seed, one crowd</text><rect x="45" y="330" width="200" height="92" rx="6" class="box "/><text x="145.0" y="362.0" text-anchor="middle" class="name ">Fixed requests</text><text x="145.0" y="383.0" text-anchor="middle" class="note ">identical for</text><text x="145.0" y="402.0" text-anchor="middle" class="note ">every autoscaler</text><path d="M145 148 L145 198" class="arrow " marker-end="url(#tip-system)"/><path d="M145 278 L145 328" class="arrow " marker-end="url(#tip-system)"/><rect x="330" y="70" width="200" height="92" rx="6" class="box "/><text x="430.0" y="102.0" text-anchor="middle" class="name ">Forecaster</text><text x="430.0" y="123.0" text-anchor="middle" class="note ">LightGBM or simpler,</text><text x="430.0" y="142.0" text-anchor="middle" class="note ">retrained each day</text><rect x="560" y="70" width="190" height="92" rx="6" class="box "/><text x="655.0" y="102.0" text-anchor="middle" class="name ">Guard</text><text x="655.0" y="123.0" text-anchor="middle" class="note ">falls back if the</text><text x="655.0" y="142.0" text-anchor="middle" class="note ">forecast is poor</text><rect x="560" y="210" width="190" height="78" rx="6" class="box pred"/><text x="655.0" y="245.0" text-anchor="middle" class="name pred">Autoscaler</text><text x="655.0" y="266.0" text-anchor="middle" class="note pred">how many spares?</text><rect x="330" y="340" width="420" height="100" rx="6" class="box deep"/><text x="540.0" y="376.0" text-anchor="middle" class="name deep">Pool engine</text><text x="540.0" y="397.0" text-anchor="middle" class="note deep">starts, queues, failures, capacity limits</text><text x="540.0" y="416.0" text-anchor="middle" class="note deep">one session per browser, then destroyed</text><path d="M530 116 L558 116" class="arrow " marker-end="url(#tip-system)"/><path d="M655 162 L655 208" class="arrow " marker-end="url(#tip-system)"/><path d="M700 288 L700 338" class="arrow " marker-end="url(#tip-system)"/><text x="710" y="318" text-anchor="start" class="note">start, retire</text><path d="M430 340 L430 164" class="arrow " marker-end="url(#tip-system)"/><text x="420" y="262" text-anchor="end" class="note">past arrivals only</text><path d="M500 340 L500 249 L558 249" class="arrow " marker-end="url(#tip-system)"/><text x="510" y="318" text-anchor="start" class="note">pool state</text><path d="M245 384 L328 384" class="arrow " marker-end="url(#tip-system)"/><rect x="840" y="70" width="230" height="78" rx="6" class="box "/><text x="955.0" y="105.0" text-anchor="middle" class="name ">Dashboard</text><text x="955.0" y="126.0" text-anchor="middle" class="note ">Prometheus and Grafana</text><rect x="840" y="200" width="230" height="78" rx="6" class="box "/><text x="955.0" y="235.0" text-anchor="middle" class="name ">Comparison</text><text x="955.0" y="256.0" text-anchor="middle" class="note ">cost at equal service</text><rect x="840" y="344" width="230" height="92" rx="6" class="box "/><text x="955.0" y="376.0" text-anchor="middle" class="name ">Exact ledger</text><text x="955.0" y="397.0" text-anchor="middle" class="note ">time in every state,</text><text x="955.0" y="416.0" text-anchor="middle" class="note ">every wait, every dollar</text><path d="M750 390 L838 390" class="arrow " marker-end="url(#tip-system)"/><path d="M955 344 L955 280" class="arrow " marker-end="url(#tip-system)"/><path d="M750 360 L796 360 L796 109 L838 109" class="arrow " marker-end="url(#tip-system)"/></svg></div><div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Part</th>
+<th>
+Code</th>
+<th>
+Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Configuration</td>
+<td>
+<code>config.py</code></td>
+<td>
+Validated scenarios. Unknown fields are rejected.</td>
+</tr>
+<tr>
+<td>
+Contracts</td>
+<td>
+<code>schemas.py</code></td>
+<td>
+<code>Trace</code>, <code>Observation</code>, <code>Decision</code>, <code>Policy</code></td>
+</tr>
+<tr>
+<td>
+Randomness</td>
+<td>
+<code>randomness.py</code></td>
+<td>
+One independent stream per purpose</td>
+</tr>
+<tr>
+<td>
+Traces</td>
+<td>
+<code>traces/</code></td>
+<td>
+Generate, validate, store, and bin as an observer sees them</td>
+</tr>
+<tr>
+<td>
+Engine</td>
+<td>
+<code>simulator/engine.py</code></td>
+<td>
+Owns all state; applies every limit</td>
+</tr>
+<tr>
+<td>
+Ledger</td>
+<td>
+<code>simulator/ledger.py</code></td>
+<td>
+Exact time in each state</td>
+</tr>
+<tr>
+<td>
+Auditor</td>
+<td>
+<code>simulator/audit.py</code></td>
+<td>
+Recomputes engine state after every event, in tests</td>
+</tr>
+<tr>
+<td>
+Metrics</td>
+<td>
+<code>evaluation/metrics.py</code></td>
+<td>
+Service levels, latency and cost</td>
+</tr>
+<tr>
+<td>
+Policies</td>
+<td>
+<code>controller/</code></td>
+<td>
+Choose a target; share one planner for launches and retirements</td>
+</tr>
+<tr>
+<td>
+Runs</td>
+<td>
+<code>evaluation/runs.py</code></td>
+<td>
+Replay one policy and save a reproducible record</td>
+</tr>
+<tr>
+<td>
+Comparison</td>
+<td>
+<code>evaluation/compare.py</code></td>
+<td>
+Tune, select and evaluate, with held-out data locked</td>
+</tr>
+<tr>
+<td>
+Forecasting</td>
+<td>
+<code>forecasting/</code></td>
+<td>
+Causal inputs, models, calibration and scores</td>
+</tr>
+<tr>
+<td>
+Forecast study</td>
+<td>
+<code>evaluation/forecast_study.py</code></td>
+<td>
+Tune, calibrate and judge models on separate data</td>
+</tr>
+<tr>
+<td>
+Forecasts for replays</td>
+<td>
+<code>evaluation/tapes.py</code></td>
+<td>
+Trains models day by day and stores what a policy may see at each decision</td>
+</tr>
+<tr>
+<td>
+Summaries</td>
+<td>
+<code>evaluation/summary.py</code></td>
+<td>
+Compare policies at equal service and seed by seed</td>
+</tr>
+<tr>
+<td>
+Final test</td>
+<td>
+<code>evaluation/final.py</code>, <code>evaluation/intervals.py</code></td>
+<td>
+Freeze settings, replay them once on held-out data, and judge claims with confidence intervals</td>
+</tr>
+<tr>
+<td>
+Sensitivity</td>
+<td>
+<code>evaluation/sensitivity.py</code></td>
+<td>
+Repeat the comparison under other start-up times, session lengths, traffic and prices</td>
+</tr>
+<tr>
+<td>
+Local API</td>
+<td>
+<code>api/</code></td>
+<td>
+Queue and run approved simulations, and export live metrics</td>
+</tr>
+<tr>
+<td>
+Real browsers</td>
+<td>
+<code>adapters/</code></td>
+<td>
+Time real Chrome starts with a local test page</td>
+</tr>
+<tr>
+<td>
+Command line</td>
+<td>
+<code>cli.py</code></td>
+<td>
+<code>generate</code>, <code>validate-trace</code>, <code>simulate</code>, <code>compare</code>, <code>forecast-study</code>, <code>freeze-policies</code>, <code>final-test</code>, <code>sensitivity</code>, <code>browser-demo</code>, <code>serve</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>
+A test enforces which parts may import which. The engine does not know which policies or models exist.</p>
+<h2 id="browser-lifecycle">
+Browser lifecycle</h2>
+<div class="chart" tabindex="0" role="group" aria-label="One browser&#x27;s life: starting, ready, busy, cleaning up, gone. A busy browser never becomes ready again."><svg viewBox="0 0 560 400" style="min-width:403px" role="img" aria-label="One browser&#x27;s life: starting, ready, busy, cleaning up, gone. A busy browser never becomes ready again."><defs><marker id="tip-life" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="tip"/></marker></defs><rect x="4" y="76" width="136" height="78" rx="6" class="box "/><text x="72.0" y="111.0" text-anchor="middle" class="name ">Starting</text><text x="72.0" y="132.0" text-anchor="middle" class="note ">2 s typical</text><rect x="212" y="76" width="136" height="78" rx="6" class="box pred"/><text x="280.0" y="111.0" text-anchor="middle" class="name pred">Ready</text><text x="280.0" y="132.0" text-anchor="middle" class="note pred">costs money</text><rect x="420" y="76" width="136" height="78" rx="6" class="box deep"/><text x="488.0" y="111.0" text-anchor="middle" class="name deep">Busy</text><text x="488.0" y="132.0" text-anchor="middle" class="note deep">one customer</text><rect x="420" y="300" width="136" height="78" rx="6" class="box "/><text x="488.0" y="335.0" text-anchor="middle" class="name ">Cleaning up</text><text x="488.0" y="356.0" text-anchor="middle" class="note ">nothing is kept</text><rect x="212" y="300" width="136" height="78" rx="6" class="box "/><text x="280.0" y="345.0" text-anchor="middle" class="name ">Gone</text><path d="M140 115 L210 115" class="arrow " marker-end="url(#tip-life)"/><path d="M348 115 L418 115" class="arrow " marker-end="url(#tip-life)"/><path d="M510 154 L510 298" class="arrow " marker-end="url(#tip-life)"/><text x="502" y="196" text-anchor="end" class="note">session</text><text x="502" y="214" text-anchor="end" class="note">ends</text><path d="M420 339 L350 339" class="arrow " marker-end="url(#tip-life)"/><path d="M280 154 L280 244 L450 244 L450 298" class="arrow " marker-end="url(#tip-life)"/><text x="290" y="236" text-anchor="start" class="note">no longer needed</text><path d="M72 154 L72 339 L210 339" class="arrow " marker-end="url(#tip-life)"/><text x="82" y="330" text-anchor="start" class="note">start failed</text><path d="M488 76 L488 40 L280 40 L280 74" class="arrow no" marker-end="url(#tip-life)"/><text x="384" y="22" text-anchor="middle" class="note">never reused</text><path d="M375 31l18 18m0-18l-18 18" class="cross"/></svg></div><p>
+A browser occupies its host from launch until cleanup ends. BUSY never returns to READY.</p>
+<h2 id="order-of-simultaneous-events">
+Order of simultaneous events</h2>
+<ol>
+<li>
+Session ends, cleanup, host changes</li>
+<li>
+Cancellations, then deadlines</li>
+<li>
+Boots and connections</li>
+<li>
+Arrivals</li>
+<li>
+Idle expiry and retries</li>
+<li>
+Control decisions</li>
+<li>
+End of horizon</li>
+</ol>
+<p>
+So a connection that completes exactly at its deadline is late, while &quot;within 1 second&quot; includes exactly 1 second. An event may trigger another at the same instant, which then follows the same order.</p>
+<h2 id="shared-rules-for-every-policy">
+Shared rules for every policy</h2>
+<ul>
+<li>
+<strong>Emergency boots:</strong> if more requests wait than browsers are booting, the engine starts boots within the limits. A policy cannot switch this off.</li>
+<li>
+<strong>Launch budget:</strong> emergency boots and policy requests share one budget, renewed at each control tick. Emergency boots go first.</li>
+<li>
+<strong>Repeated failures:</strong> after three failed boots in a row, launches of that profile pause for 1 s, doubling to at most 30 s.</li>
+<li>
+<strong>Competing profiles:</strong> the profile with the longest-waiting request goes first. If it does not fit, others may proceed, so large browsers can wait longer.</li>
+<li>
+<strong>Host failure:</strong> active sessions fail. A request that was still connecting returns to the front of its queue with its original deadline.</li>
+<li>
+<strong>After the horizon:</strong> arrivals and policy decisions stop, idle browsers shut down and existing work finishes. Anything left when the drain period ends is marked censored.</li>
+</ul>
+<h2 id="conventional-policies">
+Conventional policies</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Policy</th>
+<th>
+How it chooses the number of spare browsers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Cold start (P0)</td>
+<td>
+None</td>
+</tr>
+<tr>
+<td>
+Fixed (P1)</td>
+<td>
+A constant</td>
+</tr>
+<tr>
+<td>
+Reactive (P2)</td>
+<td>
+Grows when requests wait or spares run low; shrinks by a fifth after a calm period</td>
+</tr>
+<tr>
+<td>
+Target tracking (P3)</td>
+<td>
+Recent average demand over the lead time, plus a reserve proportional to its square root</td>
+</tr>
+<tr>
+<td>
+Scheduled (P4)</td>
+<td>
+A weekday and weekend timetable learned from training days</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+<strong>Lead time</strong> is a slow boot (the 95th percentile of recent boots) plus the control interval and connection margin.</p>
+<p>
+All of them use the same planner. It counts ready browsers and boots that should finish in time, launches any shortfall at once, and retires only what stayed unused for a full cooldown.</p>
+<h2 id="predictive-policies">
+Predictive policies</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Policy</th>
+<th>
+How it chooses the number of spare browsers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Predictive point (P5)</td>
+<td>
+Forecast demand over the lead time, plus the same kind of reserve as target tracking</td>
+</tr>
+<tr>
+<td>
+Predictive quantile (P6)</td>
+<td>
+A high quantile of forecast demand</td>
+</tr>
+<tr>
+<td>
+True rate (P9)</td>
+<td>
+Like P5, but given the hidden true arrival rate. A reference that cannot be deployed</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+Demand does not depend on the policy, so forecasts are prepared once and read during the replay.</p>
+<div class="chart" tabindex="0" role="group" aria-label="What happens when a forecast cannot be trusted. Missing, outdated or invalid forecasts hand over to a cautious conventional autoscaler. A forecast that has lately been worse than a moving average hands over to one with the same reserve."><svg viewBox="0 0 560 460" style="min-width:403px" role="img" aria-label="What happens when a forecast cannot be trusted. Missing, outdated or invalid forecasts hand over to a cautious conventional autoscaler. A forecast that has lately been worse than a moving average hands over to one with the same reserve."><defs><marker id="tip-guard" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="tip"/></marker></defs><rect x="4" y="8" width="334" height="54" rx="6" class="box "/><text x="171.0" y="41.0" text-anchor="middle" class="name ">Is there a forecast?</text><path d="M171 62 L171 94" class="arrow " marker-end="url(#tip-guard)"/><text x="183" y="84" text-anchor="start" class="note">yes</text><path d="M338 35 L394 35" class="arrow " marker-end="url(#tip-guard)"/><text x="364" y="26" text-anchor="middle" class="note">no</text><rect x="396" y="8" width="160" height="54" rx="6" class="box conv"/><text x="476.0" y="41.0" text-anchor="middle" class="name conv">Extra reserve</text><rect x="4" y="96" width="334" height="54" rx="6" class="box "/><text x="171.0" y="129.0" text-anchor="middle" class="name ">Has it beaten a simple average lately?</text><path d="M171 150 L171 182" class="arrow " marker-end="url(#tip-guard)"/><text x="183" y="172" text-anchor="start" class="note">yes</text><path d="M338 123 L394 123" class="arrow " marker-end="url(#tip-guard)"/><text x="364" y="114" text-anchor="middle" class="note">no</text><rect x="396" y="96" width="160" height="54" rx="6" class="box conv"/><text x="476.0" y="129.0" text-anchor="middle" class="name conv">Same reserve</text><rect x="4" y="184" width="334" height="54" rx="6" class="box "/><text x="171.0" y="217.0" text-anchor="middle" class="name ">Are the counts under 2 minutes old?</text><path d="M171 238 L171 270" class="arrow " marker-end="url(#tip-guard)"/><text x="183" y="260" text-anchor="start" class="note">yes</text><path d="M338 211 L394 211" class="arrow " marker-end="url(#tip-guard)"/><text x="364" y="202" text-anchor="middle" class="note">no</text><rect x="396" y="184" width="160" height="54" rx="6" class="box conv"/><text x="476.0" y="217.0" text-anchor="middle" class="name conv">Extra reserve</text><rect x="4" y="272" width="334" height="54" rx="6" class="box "/><text x="171.0" y="305.0" text-anchor="middle" class="name ">Is the number valid?</text><path d="M171 326 L171 358" class="arrow " marker-end="url(#tip-guard)"/><text x="183" y="348" text-anchor="start" class="note">yes</text><path d="M338 299 L394 299" class="arrow " marker-end="url(#tip-guard)"/><text x="364" y="290" text-anchor="middle" class="note">no</text><rect x="396" y="272" width="160" height="54" rx="6" class="box conv"/><text x="476.0" y="305.0" text-anchor="middle" class="name conv">Extra reserve</text><rect x="4" y="360" width="334" height="78" rx="6" class="box pred"/><text x="171.0" y="395.0" text-anchor="middle" class="name pred">Use the forecast</text><text x="171.0" y="416.0" text-anchor="middle" class="note pred">BrowserPool sizes the pool</text><text x="476" y="392" text-anchor="middle" class="note">An ordinary autoscaler</text><text x="476" y="412" text-anchor="middle" class="note">steps in</text></svg></div><p>
+Every run records how often each path was taken.</p>
+<h2 id="how-a-comparison-stays-fair">
+How a comparison stays fair</h2>
+<ul>
+<li>
+Every policy replays the same requests under the same limits. The run fails if demand differs.</li>
+<li>
+Each tuned policy has the same number of settings to try.</li>
+<li>
+The cheapest setting that meets both service targets is chosen on one seed and judged on others.</li>
+<li>
+Seeds are pooled by adding counts, never by averaging percentages.</li>
+<li>
+Test seeds and days are refused until the final evaluation.</li>
+</ul>
+<p>
+Run records hold checksums of the demand and source code, the full configuration and package versions. Repeating a run gives identical files. Timings are stored separately because they vary.</p>
+<p>
+Telemetry faults affect only demand counts. Policies always see the pool's true state, because the scheduler owns it.</p>
+<h2 id="forecasting">
+Forecasting</h2>
+<p>
+A forecast is made at each 15-second decision point. Its inputs use only counts that had already been published; its target is the arrivals that follow. Models are described in the <a href="model-card.html">model card</a>.</p>
+<p>
+<strong>How leaks are prevented</strong></p>
+<ul>
+<li>
+Tests replace all future data with random values and require every input to stay exactly the same. They also confirm that a one-bin shift would be caught.</li>
+<li>
+Training targets that come within 3 minutes of a boundary between data splits are dropped.</li>
+<li>
+Traces are cut before the test days, so the study cannot read them.</li>
+<li>
+When demand is shuffled, learned models lose their advantage.</li>
+</ul>
+<p>
+<code>true_rate</code> is a reference that knows the hidden arrival rate. It shows how much error is unavoidable and is never available to a policy.</p>
+<h2 id="local-service">
+Local service</h2>
+<div class="chart" tabindex="0" role="group" aria-label="The local service: a client calls the API, one worker replays a simulation from a queue of four, and Prometheus and Grafana show live metrics."><svg viewBox="0 0 1000 250" style="min-width:720px" role="img" aria-label="The local service: a client calls the API, one worker replays a simulation from a queue of four, and Prometheus and Grafana show live metrics."><defs><marker id="tip-service" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" class="tip"/></marker></defs><rect x="12" y="24" width="160" height="74" rx="6" class="box "/><text x="92.0" y="57.0" text-anchor="middle" class="name ">Client</text><text x="92.0" y="78.0" text-anchor="middle" class="note ">this computer only</text><rect x="212" y="24" width="160" height="74" rx="6" class="box "/><text x="292.0" y="57.0" text-anchor="middle" class="name ">API</text><text x="292.0" y="78.0" text-anchor="middle" class="note ">approved options</text><path d="M172 61 L210 61" class="arrow " marker-end="url(#tip-service)"/><rect x="412" y="24" width="160" height="74" rx="6" class="box "/><text x="492.0" y="57.0" text-anchor="middle" class="name ">Queue</text><text x="492.0" y="78.0" text-anchor="middle" class="note ">four at most</text><path d="M372 61 L410 61" class="arrow " marker-end="url(#tip-service)"/><rect x="612" y="24" width="160" height="74" rx="6" class="box "/><text x="692.0" y="57.0" text-anchor="middle" class="name ">Replay</text><text x="692.0" y="78.0" text-anchor="middle" class="note ">one at a time</text><path d="M572 61 L610 61" class="arrow " marker-end="url(#tip-service)"/><rect x="812" y="24" width="176" height="74" rx="6" class="box "/><text x="900.0" y="67.0" text-anchor="middle" class="name ">Saved results</text><path d="M772 61 L810 61" class="arrow " marker-end="url(#tip-service)"/><rect x="412" y="160" width="160" height="74" rx="6" class="box "/><text x="492.0" y="193.0" text-anchor="middle" class="name ">Grafana</text><text x="492.0" y="214.0" text-anchor="middle" class="note ">dashboard</text><rect x="612" y="160" width="160" height="74" rx="6" class="box "/><text x="692.0" y="193.0" text-anchor="middle" class="name ">Prometheus</text><text x="692.0" y="214.0" text-anchor="middle" class="note ">live metrics</text><path d="M692 98 L692 158" class="arrow " marker-end="url(#tip-service)"/><text x="702" y="134" text-anchor="start" class="note">read only</text><path d="M612 197 L574 197" class="arrow " marker-end="url(#tip-service)"/></svg></div><ul>
+<li>
+It listens on <code>127.0.0.1</code> only and refuses requests addressed to any other name, so a website open in a browser cannot use it.</li>
+<li>
+It accepts scenario names from a list, never paths, addresses or commands. Held-out data is refused.</li>
+<li>
+Watching a run changes nothing: a test compares watched and unwatched results, and compares the metrics with the saved totals.</li>
+<li>
+Metric labels come from short fixed lists. All metrics describe simulated time and assumed prices, and add up over runs until the service stops.</li>
+</ul>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>

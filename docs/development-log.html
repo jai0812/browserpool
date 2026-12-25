@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development log | BrowserPool</title>
+<meta name="description" content="Development log for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/development-log.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/development-log.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html">Simple guide</a></li><li><a href="technical-report.html">Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html">Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html">Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html">Experiments</a></li><li><a href="final-test-plan.html">Final test plan</a></li><li><a href="test-plan.html">Test plan</a></li><li><a href="progress.html">Progress report</a></li><li><a href="development-log.html" aria-current=page>Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="development-log">
+Development log</h1><details><summary>On this page</summary><ul class=toc><li><a href="#2026-12-25-a-full-project-website-and-a-public-code-copy">2026-12-25: A full project website and a public code copy</a></li><li><a href="#2026-12-25-local-api-dashboard-real-browsers-and-website">2026-12-25: Local API, dashboard, real browsers and website</a></li><li><a href="#2026-12-25-phases-6-and-7-started">2026-12-25: Phases 6 and 7 started</a></li><li><a href="#2026-12-24-sensitivity-check-and-three-reports">2026-12-24: Sensitivity check and three reports</a></li><li><a href="#2026-12-24-phase-5-final-test-run">2026-12-24: Phase 5 final test run</a></li><li><a href="#2026-12-24-phase-5-final-test-prepared">2026-12-24: Phase 5 final test prepared</a></li><li><a href="#2026-12-23-phase-4-predictive-policies">2026-12-23: Phase 4 predictive policies</a></li><li><a href="#2026-12-21-first-publication-to-github">2026-12-21: First publication to GitHub</a></li><li><a href="#2026-12-21-phase-3-demand-forecasting">2026-12-21: Phase 3 demand forecasting</a></li><li><a href="#2026-12-21-phase-2-conventional-policies-and-command-line">2026-12-21: Phase 2 conventional policies and command line</a></li><li><a href="#2026-12-21-phase-1-traces-and-simulator">2026-12-21: Phase 1 traces and simulator</a></li><li><a href="#2026-12-21-phase-0-package-and-quality-gates">2026-12-21: Phase 0 package and quality gates</a></li><li><a href="#2026-12-21-phase-0-setup">2026-12-21: Phase 0 setup</a></li></ul></details>
+<p>
+Newest entry first. Entries record work that happened, including problems.</p>
+<h2 id="2026-12-25-a-full-project-website-and-a-public-code-copy">
+2026-12-25: A full project website and a public code copy</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Show the autoscaler visually, with the results, timeline, challenges, system design and all documents in one place.</li>
+<li>
+<strong>Decisions by Jai:</strong> Approved publishing when checks pass, a public repository with the code, the address browserpool.sharmajai.com, a plain statement about AI assistance, and the Archivo font (SIL Open Font License).</li>
+<li>
+<strong>Changed:</strong> Replaced the single-page site. Added a recorded surge from the real simulator, five diagrams, a sizing calculator, web versions of every document, a <a href="production-readiness.html">production readiness plan</a> and a script that prepares the public copy (ADR-021).</li>
+<li>
+<strong>Tests:</strong> 341 passed, 0 failed, 0 skipped. Two new tests build the site, follow every internal link, and look for private files in the public copy.</li>
+<li>
+<strong>Problems found:</strong><ul>
+<li>
+The first version hid the BrowserPool lane below the first screen.</li>
+<li>
+Two flowcharts and a table were cut off at some sizes.</li>
+<li>
+A review found no instructions for running the project, no statement of prices and no definition of the ordinary autoscaler. All three were added.</li>
+</ul>
+</li>
+<li>
+<strong>Research results:</strong> Unchanged. The replay uses development data and settings chosen earlier.</li>
+<li>
+<strong>Not done:</strong> Tests on Linux or Windows, and checks of the site in browsers other than Chrome.</li>
+</ul>
+<h2 id="2026-12-25-local-api-dashboard-real-browsers-and-website">
+2026-12-25: Local API, dashboard, real browsers and website</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Finish phases 6 and 7 with the recommended scope.</li>
+<li>
+<strong>Decisions by Jai:</strong> Approved 14 Python packages, Prometheus 3.17.0, Grafana 13.4.0 and its Prometheus connector 13.3.2. Chose the MIT license, and a separate public repository for the website.</li>
+<li>
+<strong>Changed:</strong> Added the <code>browser-demo</code> and <code>serve</code> commands, live metrics, a Grafana dashboard, <code>scripts/monitor.sh</code>, the website and the license (ADR-020). Updated the three reports.</li>
+<li>
+<strong>Commands run:</strong> <code>browserpool browser-demo</code> (E12), a watched run through the real API, Prometheus and Grafana, <code>make check</code>, <code>make test-deep</code>, <code>make smoke</code> and <code>pyright</code>.</li>
+<li>
+<strong>Tests:</strong> 339 passed, 0 failed, 0 skipped. All 48,000 random workloads and the smoke run passed. Coverage is 94% overall and 97% for the core parts. The first full check failed on one unused import and one type error in the website builder; both were fixed and the check was repeated.</li>
+<li>
+<strong>Outcome:</strong> Cold Chrome starts took 0.31 s on this laptop, against 2 s assumed in the simulator. The dashboard was seen working with a real simulated run. The website was checked at desktop and phone sizes, in light and dark.</li>
+<li>
+<strong>Problems found:</strong><ul>
+<li>
+Grafana 13 no longer includes its Prometheus connector, so every panel first failed. It is now a separate setup step.</li>
+<li>
+The website first coloured uncertain results as savings. Only results whose interval excludes zero are coloured now.</li>
+</ul>
+</li>
+<li>
+<strong>Not done:</strong> Docker, paid cloud browsers and a demo recording. The website is built but not published.</li>
+<li>
+<strong>Next:</strong> Jai reviews the website and decides on publication.</li>
+</ul>
+<h2 id="2026-12-25-phases-6-and-7-started">
+2026-12-25: Phases 6 and 7 started</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Finish the project with a working demonstration and a results website.</li>
+<li>
+<strong>Permission:</strong> Jai asked for this entry to be pushed, and for phases 6 and 7 to start with only the recommended scope.</li>
+<li>
+<strong>Planned at the time of this entry:</strong><ol>
+<li>
+Measure cold and prewarmed starts of a real browser on this Mac, using only a test page owned by the project.</li>
+<li>
+A local API that runs approved simulations, with metrics.</li>
+<li>
+A monitoring dashboard.</li>
+<li>
+A static website where anyone can explore the results.</li>
+</ol>
+</li>
+<li>
+<strong>Left out:</strong> Paid cloud browser sessions. Docker is left until last and is optional.</li>
+<li>
+<strong>Research results:</strong> Unchanged. The held-out data stays closed.</li>
+</ul>
+<h2 id="2026-12-24-sensitivity-check-and-three-reports">
+2026-12-24: Sensitivity check and three reports</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Find out whether the savings survive other prices, start-up times, session lengths and traffic, then explain the project to three kinds of reader.</li>
+<li>
+<strong>Permission:</strong> Jai asked for this work to be pushed to the private GitHub repository on Jai's behalf. This covers this push only.</li>
+<li>
+<strong>Changed:</strong> Added the <code>sensitivity</code> command, its plan and tests, and three Word reports with their figures and sources in <a href="https://github.com/jai0812/browserpool/blob/main/docs/reports/README.md">reports</a>. A small script writes the Word files and Chrome draws the figures. No new packages.</li>
+<li>
+<strong>Commands run:</strong> <code>browserpool sensitivity --workers 7</code> (exit 0, 3 hours 9 minutes), a separate recalculation, <code>make check</code>, <code>make test-deep</code>, <code>make smoke</code> and <code>pyright</code>.</li>
+<li>
+<strong>Tests:</strong> 306 passed, 0 failed, 0 skipped. All 48,000 deep random cases and the smoke run passed. Coverage is 97%. Pyright reports no problems.</li>
+<li>
+<strong>Outcome:</strong> Savings on batches and combined demand survived 9 and 10 of 11 changes. On random surges the policy was cheaper as tuned in all 11, but only 3 passed the stricter rule. On smooth demand, forecasting sometimes cost more (E08).</li>
+<li>
+<strong>Problems found:</strong><ul>
+<li>
+The run took more than twice as long as first estimated, because the replays were not counted beforehand.</li>
+<li>
+One of the four seeds has overlapping surges that nearly fill the pool, which makes the random-surge interval very wide.</li>
+</ul>
+</li>
+<li>
+<strong>Next:</strong> Jai reviews the Phase 5 gate. Then Phase 6.</li>
+</ul>
+<h2 id="2026-12-24-phase-5-final-test-run">
+2026-12-24: Phase 5 final test run</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Open the held-out data once and report whatever it shows.</li>
+<li>
+<strong>Approval:</strong> Jai approved the plan before the data was opened. No code, setting or rule changed between the opening and the report.</li>
+<li>
+<strong>Commands run:</strong> <code>browserpool final-test --workers 8 --open-held-out</code> (exit 0, 97 minutes), then a separate recalculation from the saved rows. <code>make check</code> was repeated after the documents were updated.</li>
+<li>
+<strong>Outcome:</strong> The three primary scenarios were cheaper with forecasts. The 15% goal was met on random surges only. Seven of the other ten feasible scenarios were practically the same, and quiet nights were slightly dearer (E03 and E09).</li>
+<li>
+<strong>Problems found:</strong><ul>
+<li>
+The first version of the separate check disagreed on one row (W08). The check was at fault, not the report.</li>
+<li>
+The &quot;cheaper&quot; finding for W05 depends on how costs are interpolated, so it is reported with a warning.</li>
+</ul>
+</li>
+<li>
+<strong>Next:</strong> Sensitivity to prices, boot times and traffic, on development data. Then the Phase 5 gate.</li>
+</ul>
+<h2 id="2026-12-24-phase-5-final-test-prepared">
+2026-12-24: Phase 5 final test prepared</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Fix every choice in writing and prove that the final test works, before reading any held-out data.</li>
+<li>
+<strong>Changed:</strong> Added the <a href="final-test-plan.html">final test plan</a>, frozen settings, the unseen scenario W15, confidence intervals, the claim rules, and the <code>freeze-policies</code> and <code>final-test</code> commands. No new packages.</li>
+<li>
+<strong>Commands run:</strong> <code>browserpool final-test --workers 8</code> (rehearsal), <code>make check</code>, <code>make test-deep</code>, <code>make smoke</code> and <code>pyright</code>.</li>
+<li>
+<strong>Tests:</strong> 295 passed, 0 failed, 0 skipped. All 48,000 deep random cases passed. Coverage is 97%. Pyright reports no problems.</li>
+<li>
+<strong>Outcome:</strong> The rehearsal ran from start to finish. The held-out data has not been read.</li>
+<li>
+<strong>Problems found and fixed:</strong><ul>
+<li>
+The timetable policy would have learned from data 17 days old at the time of the test, while models retrain daily (ADR-018).</li>
+<li>
+The equal-service comparison had no answer on a seed where demand exceeded capacity (E03 rehearsal).</li>
+<li>
+W15 was first saved beside the development scenarios, where a repeatability test replayed a piece of it. No result was looked at. It now has its own folder.</li>
+</ul>
+</li>
+<li>
+<strong>Next:</strong> Jai approves or changes the plan. Then the held-out data is opened once.</li>
+</ul>
+<h2 id="2026-12-23-phase-4-predictive-policies">
+2026-12-23: Phase 4 predictive policies</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Find out whether forecasts reduce cost at the same service level, with a safe fallback.</li>
+<li>
+<strong>Changed:</strong> Added policies P5 and P6, the <code>true_rate</code> reference, forecasts prepared once per replay with daily retraining, a drift guard, two fallbacks, equal-service and seed-by-seed reports, three stress scenarios and five experiment files. No new packages.</li>
+<li>
+<strong>Commands run:</strong> <code>make check</code>, <code>make test-deep</code>, <code>make smoke</code>, <code>pyright</code>, and the comparisons in E03 and E10.</li>
+<li>
+<strong>Tests:</strong> 270 passed, 0 failed, 0 skipped. All 48,000 deep random cases passed. Coverage is 97%. Pyright's three earlier warnings are fixed.</li>
+<li>
+<strong>Outcome:</strong> Forecasts cut the avoidable cost by 36% on random surges and by about 13% on scheduled batches and the combined scenario. They made little or no difference elsewhere.</li>
+<li>
+<strong>Problems found and fixed:</strong><ul>
+<li>
+The first drift guard was too cautious and cost more than having none (ADR-015).</li>
+<li>
+An infinite forecast raised a numeric warning instead of being rejected quietly.</li>
+<li>
+Models missing from the settings file caused an error instead of using the defaults.</li>
+</ul>
+</li>
+<li>
+<strong>Next:</strong> Jai reviews the Phase 4 gate. Then Phase 5 fixes the final plan and opens the held-out data once.</li>
+</ul>
+<h2 id="2026-12-21-first-publication-to-github">
+2026-12-21: First publication to GitHub</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Put the project and its documentation on GitHub.</li>
+<li>
+<strong>Permission:</strong> Jai asked Claude Code to create the repository and push it on Jai's behalf. This covers this publication only; the publishing rule still applies to later ones.</li>
+<li>
+<strong>Changed:</strong> Expanded the README and added a <a href="progress.html">progress report</a>.</li>
+<li>
+<strong>Checks:</strong> Scanned for secrets, email addresses and local paths; none were found.</li>
+<li>
+<strong>Still open:</strong> Project license and wording about AI assistance.</li>
+</ul>
+<h2 id="2026-12-21-phase-3-demand-forecasting">
+2026-12-21: Phase 3 demand forecasting</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Find out whether learned models forecast demand better than simple ones, without leaking future information.</li>
+<li>
+<strong>Changed:</strong> Added 31 causal inputs, seven models, calibration, scores, the <code>forecast-study</code> command, a true-rate reference, a model card and a speed benchmark. Added <code>lightgbm</code> 4.7.0 and <code>scikit-learn</code> 1.9.1 with five packages they need.</li>
+<li>
+<strong>Commands run:</strong> <code>make format</code>, <code>make check</code>, <code>make test-deep</code>, <code>make smoke</code>, <code>pyright src tests scripts</code>, <code>python scripts/benchmark_forecast.py</code> and the full forecast study twice (E02).</li>
+<li>
+<strong>Tests:</strong> 231 passed, 0 failed, 0 skipped. All 48,000 deep random cases passed. Coverage is 97%.</li>
+<li>
+<strong>Outcome:</strong> Learned models help on demand with sharp structure and add almost nothing on smooth demand. They fail after a lasting change if they are not retrained.</li>
+<li>
+<strong>Problems found and fixed:</strong><ul>
+<li>
+Models crashed for a customer with no demand at all, or with less than a week of history.</li>
+<li>
+The regression model did not converge with zero penalty. The setting was replaced and the study repeated.</li>
+<li>
+Training times were stored with the scores, so repeated runs could not match. They are now kept separately.</li>
+</ul>
+</li>
+<li>
+<strong>Still open:</strong> Pyright, used only in the editor, reports three type mismatches around LightGBM and other library calls. The mypy gate passes. They were left so that the code still matches the recorded study.</li>
+<li>
+<strong>Next:</strong> Jai reviews the Phase 3 gate; then Phase 4 connects forecasts to scaling decisions.</li>
+</ul>
+<h2 id="2026-12-21-phase-2-conventional-policies-and-command-line">
+2026-12-21: Phase 2 conventional policies and command line</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Conventional policies strong enough to be a fair test for the predictive ones, and runs that anyone can repeat.</li>
+<li>
+<strong>Changed:</strong> Added policies P1 to P4, frozen data splits, flawed-telemetry handling, run records, a tuning and comparison runner, and the <code>generate</code>, <code>validate-trace</code>, <code>simulate</code> and <code>compare</code> commands. Added <code>typer</code> 0.29.3 and five packages it needs. Pyright now uses the project environment.</li>
+<li>
+<strong>Commands run:</strong> <code>make format</code>, <code>make check</code>, <code>make test-deep</code>, <code>make smoke</code>, <code>pyright src tests</code>, and the development comparison (E03).</li>
+<li>
+<strong>Tests:</strong> 176 passed, 0 failed, 0 skipped. All 48,000 deep random cases passed. Coverage is 98%.</li>
+<li>
+<strong>Problems found and fixed:</strong><ul>
+<li>
+The first tuning ranges were too narrow, which made the baselines look more expensive than they are. The ranges were widened and the comparison repeated (ADR-010).</li>
+<li>
+The first full check failed because the import rules did not cover the new command-line module. It now has its own rule.</li>
+<li>
+Two figures in the first draft of the notes were wrong. They were recalculated from the saved results and corrected.</li>
+</ul>
+</li>
+<li>
+<strong>Repeatability:</strong> The final comparison ran twice, before and after a formatting-only code change. All 1,498 rows matched except their run IDs, which include the code version.</li>
+<li>
+<strong>Next:</strong> Jai reviews the Phase 2 gate; then Phase 3 adds forecasting. Jai accepted ADR-009 the same day.</li>
+</ul>
+<h2 id="2026-12-21-phase-1-traces-and-simulator">
+2026-12-21: Phase 1 traces and simulator</h2>
+<ul>
+<li>
+<strong>Goal:</strong> A simulator whose answers can be trusted before any policy or model depends on it.</li>
+<li>
+<strong>Changed:</strong> Added 14 scenarios, trace generation and storage, the event engine, cost ledger, service metrics, a state auditor and a benchmark.</li>
+<li>
+<strong>Commands run:</strong> <code>make format</code>, <code>make check</code>, <code>make test-deep</code>, <code>make benchmark</code>.</li>
+<li>
+<strong>Tests:</strong> 134 passed, 0 failed, 0 skipped. All 48,000 deep random cases passed.</li>
+<li>
+<strong>Bugs found and fixed:</strong><ul>
+<li>
+The launch budget was renewed at time zero, doubling the first interval's allowance.</li>
+<li>
+Requests cut off at the end of a run were still counted as queued.</li>
+<li>
+A freed emergency slot waited for the next control tick.</li>
+<li>
+After a host failure, an interrupted request ignored idle browsers on other hosts. The usual 400 random cases missed this; two of three 8,000-case searches found it. The deep search is now part of the phase gate.</li>
+</ul>
+</li>
+<li>
+<strong>Correction:</strong> One failing test was wrong rather than the engine: its expected time had an arithmetic error.</li>
+<li>
+<strong>Design change:</strong> Service targets now use a denominator that no policy can influence (ADR-007).</li>
+<li>
+<strong>Next:</strong> Jai reviews the Phase 1 gate; then Phase 2 adds the baseline policies and command line.</li>
+</ul>
+<h2 id="2026-12-21-phase-0-package-and-quality-gates">
+2026-12-21: Phase 0 package and quality gates</h2>
+<ul>
+<li>
+<strong>Goal:</strong> A locked environment and quality checks that are known to catch faults.</li>
+<li>
+<strong>Decisions:</strong> Jai accepted ADR-001 to ADR-005 and asked for engineering judgement over strict adherence to the plan, with validation as the priority (ADR-006).</li>
+<li>
+<strong>Changed:</strong> Added the package skeleton, lockfile, Makefile, <code>.gitignore</code>, README and three tests. Default tests block Python network connections and name lookups. Installed Pyright 1.1.414 globally through npm.</li>
+<li>
+<strong>Commands run:</strong> <code>uv lock</code>, <code>make setup</code>, <code>make format</code>, <code>make check</code>, <code>pyright src tests</code>.</li>
+<li>
+<strong>Tests:</strong> 3 passed, 0 failed, 0 skipped. Format, lint, mypy and Pyright are clean. The 100% coverage covers only two statements, so it says nothing yet about project quality.</li>
+<li>
+<strong>Gate check:</strong> A fresh copy set up from the local package cache and passed. Planted format, lint, type, coverage and test faults each made their gate fail.</li>
+<li>
+<strong>Problems found:</strong> The first date cutoff excluded the approved Hypothesis release by a day and was corrected. Ruff was also scanning Markdown; the preserved spec was unchanged, and Markdown is now excluded.</li>
+<li>
+<strong>Next:</strong> Jai reviews the Phase 0 gate; then Phase 1 begins with schemas and traces.</li>
+</ul>
+<h2 id="2026-12-21-phase-0-setup">
+2026-12-21: Phase 0 setup</h2>
+<ul>
+<li>
+<strong>Goal:</strong> Agree the working rules, skills and dependencies before writing code.</li>
+<li>
+<strong>Changed:</strong> Preserved the spec; wrote AGENTS.md, CLAUDE.md, ten project skills, the Phase 0–1 plan and five proposed decisions. Files were drafted by Claude Code for Jai's review.</li>
+<li>
+<strong>Checks run:</strong> Machine and tool inspection; word-level comparison of the two source documents; dependency resolution without installation; review of plugin and skill source text; short calculations of boot-time and stock-out probabilities.</li>
+<li>
+<strong>Tests:</strong> None. There is no project code yet.</li>
+<li>
+<strong>Problems found:</strong> The spec's quantile grid may be too low for its SLO at low traffic; the full experiment is about 1.28 billion simulated requests; Docker is missing.</li>
+<li>
+<strong>Next:</strong> Jai reviews the skills and decisions and approves the Phase 1 packages.</li>
+</ul>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>

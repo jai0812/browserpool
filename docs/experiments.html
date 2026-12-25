@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiments | BrowserPool</title>
+<meta name="description" content="Experiments for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/experiments.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/experiments.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html">Simple guide</a></li><li><a href="technical-report.html">Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html">Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html">Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html" aria-current=page>Experiments</a></li><li><a href="final-test-plan.html">Final test plan</a></li><li><a href="test-plan.html">Test plan</a></li><li><a href="progress.html">Progress report</a></li><li><a href="development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="experiments">
+Experiments</h1><details><summary>On this page</summary><ul class=toc><li><a href="#e01-simulator-verification-2026-12-21">E01: Simulator verification (2026-12-21)</a></li><li><a href="#e14-part-1-engine-speed-2026-12-21">E14 (part 1): Engine speed (2026-12-21)</a></li><li><a href="#e03-development-conventional-policies-2026-12-21">E03 (development): Conventional policies (2026-12-21)</a></li><li><a href="#e10-first-look-behaviour-during-boot-failures-2026-12-21">E10 (first look): Behaviour during boot failures (2026-12-21)</a></li><li><a href="#e02-development-forecast-benchmark-2026-12-21">E02 (development): Forecast benchmark (2026-12-21)</a></li><li><a href="#e14-part-2-forecast-speed-2026-12-21">E14 (part 2): Forecast speed (2026-12-21)</a></li><li><a href="#e03-validation-predictive-against-conventional-policies-2026-12-23">E03 (validation): Predictive against conventional policies (2026-12-23)</a></li><li><a href="#e10-drift-lost-metrics-and-incidents-2026-12-23">E10: Drift, lost metrics and incidents (2026-12-23)</a></li><li><a href="#e03-and-e09-rehearsal-of-the-final-test-2026-12-24">E03 and E09: Rehearsal of the final test (2026-12-24)</a></li><li><a href="#e03-and-e09-final-test-2026-12-24">E03 and E09: Final test (2026-12-24)</a></li><li><a href="#e08-sensitivity-to-prices-start-up-times-sessions-and-traffic-2026-12-24">E08: Sensitivity to prices, start-up times, sessions and traffic (2026-12-24)</a></li><li><a href="#e12-real-browser-starts-2026-12-25">E12: Real browser starts (2026-12-25)</a></li></ul></details>
+<p>
+The held-out test data was opened once, on 2026-12-24, for the final test at the end of this page. Everything before it used development data.</p>
+<p>
+Every run used as evidence is recorded here, including failures. Copy this template:</p>
+<pre><code class="language-text">ID and date:
+Hypothesis, and what would disprove it:
+Config, trace checksum, seeds, split:
+Command and code version:
+Hardware and runtime:
+Outcome (run ID):
+Interpretation and limits:
+Next step:
+</code></pre>
+<h2 id="e01-simulator-verification-2026-12-21">
+E01: Simulator verification (2026-12-21)</h2>
+<ul>
+<li>
+<strong>Hypothesis:</strong> The engine matches independent answers. Any difference in the exact checks, or more than four standard errors from Erlang C, would disprove it.</li>
+<li>
+<strong>Command:</strong> <code>make test-theory</code> and <code>make test-deep</code></li>
+<li>
+<strong>Outcome:</strong> All exact checks matched and the Erlang C comparison was within tolerance. An earlier deep search found a real bug: after a host failure, an interrupted request waited although a browser was idle on another host. The bug was fixed and given its own test. The deep search was then repeated and all 48,000 cases passed.</li>
+<li>
+<strong>Limits:</strong> See &quot;Not covered&quot; in the <a href="test-plan.html">test plan</a>.</li>
+</ul>
+<h2 id="e14-part-1-engine-speed-2026-12-21">
+E14 (part 1): Engine speed (2026-12-21)</h2>
+<ul>
+<li>
+<strong>Question:</strong> Can the full experiment run on this laptop?</li>
+<li>
+<strong>Command:</strong> <code>make benchmark</code>, using scenario W02 with seed 11, on an Apple M5 with 10 cores and 16 GB memory</li>
+<li>
+<strong>Kind of number:</strong> measured locally, one run per case</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Case</th>
+<th>
+Requests</th>
+<th>
+Time</th>
+<th>
+Requests per second</th>
+<th>
+Peak memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Generate 56 days at 1 request/s</td>
+<td>
+4,007,277</td>
+<td>
+0.33 s</td>
+<td>
+</td>
+<td>
+396 MB</td>
+</tr>
+<tr>
+<td>
+Replay 1 day, no warm pool</td>
+<td>
+77,760</td>
+<td>
+0.44 s</td>
+<td>
+176,000</td>
+<td>
+109 MB</td>
+</tr>
+<tr>
+<td>
+Replay 1 day, 60 kept warm</td>
+<td>
+77,760</td>
+<td>
+0.40 s</td>
+<td>
+193,000</td>
+<td>
+107 MB</td>
+</tr>
+<tr>
+<td>
+Replay 11 days at 0.2 requests/s, no warm pool</td>
+<td>
+167,796</td>
+<td>
+1.13 s</td>
+<td>
+149,000</td>
+<td>
+168 MB</td>
+</tr>
+<tr>
+<td>
+Replay 11 days, 60 kept warm</td>
+<td>
+838,042</td>
+<td>
+4.44 s</td>
+<td>
+189,000</td>
+<td>
+590 MB</td>
+</tr>
+<tr>
+<td>
+Six 1-day replays at once</td>
+<td>
+</td>
+<td>
+</td>
+<td>
+751,000 in total</td>
+<td>
+</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>
+<strong>Interpretation:</strong> The largest design in the Phase 0 plan, about 1.28 billion requests, would take roughly 28 minutes of replay time with six workers. It no longer needs to be reduced for speed.</li>
+<li>
+<strong>Limits:</strong> This is an estimate from short runs with a trivial policy. Forecasting, tuning, other scenarios and saving results will add time.</li>
+</ul>
+<h2 id="e03-development-conventional-policies-2026-12-21">
+E03 (development): Conventional policies (2026-12-21)</h2>
+<ul>
+<li>
+<strong>Purpose:</strong> Check that the baselines are strong and fairly tuned. This is development evidence, not a final result.</li>
+<li>
+<strong>Command:</strong> <code>browserpool compare --config configs/experiments/baselines-development.yaml</code></li>
+<li>
+<strong>Design:</strong> 14 scenarios; 24 settings for each of four tuned policies, plus cold start. Tuned on seed 11, then the chosen setting was replayed on seeds 17 and 23. Days 28 to 32, after 28 training days. Held-out seeds and days were not used.</li>
+<li>
+<strong>Kind of number:</strong> simulated, with assumed prices</li>
+<li>
+<strong>Results:</strong> <a href="results-baselines.html">results/baselines-development.md</a></li>
+</ul>
+<p>
+<strong>What it shows</strong></p>
+<ol>
+<li>
+Cold start serves only 4% to 13% of requests within 1 second, and about 97% to 99% by the deadline outside the capacity-limited scenario.</li>
+<li>
+No conventional policy wins everywhere. The timetable was cheapest in seven scenarios, mostly those with regular demand. Target tracking was cheapest in four, reactive in one (random surges) and a fixed pool in one (constant demand).</li>
+<li>
+In W12, where demand exceeds capacity, no policy came close to the target. That is a capacity limit, not a control problem.</li>
+<li>
+Settings that met the target in tuning sometimes missed it narrowly on new seeds, in three cases: target tracking in W04 (98.92%) and W09 (98.98%), and the fixed pool in W06 (98.57%). Final results must report such misses.</li>
+</ol>
+<p>
+<strong>First attempt, kept for the record:</strong> a narrower search with 12 settings per policy made target tracking look cheapest in 12 of 13 scenarios. That came largely from ranges that were too narrow. See ADR-010.</p>
+<p>
+<strong>Limits</strong></p>
+<ul>
+<li>
+One tuning seed and two evaluation seeds. There are no confidence intervals, and small cost differences should not be read as real.</li>
+<li>
+Days 28 to 32 contain no W11 incidents, W13 telemetry gaps or weekend. These rows mostly repeat normal conditions.</li>
+<li>
+Some chosen settings are still at the edge of their range: <code>low_ready</code> 0.1 for the reactive policy in nine scenarios, a 60 or 900 second <code>half_life_s</code> for target tracking in 13, <code>safety</code> 4 for target tracking in W06, and <code>scale</code> 1.6 for the timetable in W04.</li>
+</ul>
+<h2 id="e10-first-look-behaviour-during-boot-failures-2026-12-21">
+E10 (first look): Behaviour during boot failures (2026-12-21)</h2>
+<ul>
+<li>
+<strong>Design:</strong> W11, seed 11, days 0.40 to 0.62, using <code>browserpool simulate</code>. This covers two hours in which boots take three times as long and 30% fail, then a host failure. The settings were picked by hand.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Policy</th>
+<th>
+Within 1 s</th>
+<th>
+By deadline</th>
+<th>
+Cost (USD, simulated)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Cold start</td>
+<td>
+10.5%</td>
+<td>
+88.1%</td>
+<td>
+7.79</td>
+</tr>
+<tr>
+<td>
+Fixed, 8 spare</td>
+<td>
+99.0%</td>
+<td>
+99.9%</td>
+<td>
+10.15</td>
+</tr>
+<tr>
+<td>
+Reactive</td>
+<td>
+99.8%</td>
+<td>
+100.0%</td>
+<td>
+10.73</td>
+</tr>
+<tr>
+<td>
+Target tracking</td>
+<td>
+99.3%</td>
+<td>
+99.9%</td>
+<td>
+10.11</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>
+<strong>Interpretation:</strong> Spare browsers absorbed most of the incident. Target tracking lengthens its lead time when it sees slow boots.</li>
+<li>
+<strong>Limits:</strong> One seed and about 3,500 requests. This is a check of behaviour, not a ranking. The timetable policy was left out because its training days come later.</li>
+</ul>
+<h2 id="e02-development-forecast-benchmark-2026-12-21">
+E02 (development): Forecast benchmark (2026-12-21)</h2>
+<ul>
+<li>
+<strong>Question:</strong> Do learned models forecast demand better than a moving average, and are their uncertainty levels honest?</li>
+<li>
+<strong>Set before any scores were seen:</strong> the baseline (<code>ewma</code>), the main horizon (30 seconds), and the 1% rule for preferring simpler models.</li>
+<li>
+<strong>Command:</strong> <code>browserpool forecast-study --config configs/experiments/forecasts-development.yaml</code></li>
+<li>
+<strong>Design:</strong> 14 scenarios, giving 15 demand series because W08 has two browser types. Settings were tuned on seed 11, days 28 to 38, with up to 8 per model. Models were then fitted on seeds 17 and 23, days 0 to 28, and scored on days 38 to 45. Intervals resample 14 whole seed-days.</li>
+<li>
+<strong>Kind of number:</strong> simulated. Run <code>8ebb2e2706b7</code>, 8.5 minutes with 8 processes.</li>
+<li>
+<strong>Results:</strong> <a href="results-forecasts.html">results/forecasts-development.md</a></li>
+</ul>
+<p>
+<strong>What it shows, 30 seconds ahead</strong></p>
+<ol>
+<li>
+<strong>On smooth demand there is almost nothing to gain.</strong> In 10 of 15 series, even knowing the true arrival rate would cut loss by less than 2% compared with the moving average. The rest is pure chance.</li>
+<li>
+<strong>LightGBM helps where demand has sharp structure:</strong> random surges (19%), clustered bursts (14%), the combined scenario (9.5%), scheduled batches (5%) and quiet nights (4%). It was chosen in these five series only.</li>
+<li>
+<strong>Simple models won elsewhere:</strong> the seasonal average in seven series, a constant in two and the moving average in one.</li>
+<li>
+<strong>Learned models failed after a lasting change.</strong> In W05 they were 9% to 20% worse than the moving average. The selection rule avoided them there.</li>
+<li>
+<strong>Predicting levels directly (M5) was no better than M4</strong>, which predicts the average and adds a measured spread.</li>
+<li>
+<strong>Longer horizons gain more</strong> on predictable patterns: 11% for batches and quiet nights at 120 seconds.</li>
+<li>
+<strong>Uncertainty levels were close to honest.</strong> Averaged over series, the LightGBM models' 95% level was off by 0.6 to 0.8 points before calibration and 0.2 after.</li>
+<li>
+<strong>Calibration can hurt.</strong> It raised the seasonal average's total loss by 5%, mostly because of W05, where the calibration days straddled the change.</li>
+</ol>
+<p>
+<strong>Changed after the first full run:</strong> the regression model's zero-penalty setting did not converge, so it was replaced with a very small penalty. This changed 16 of its 240 scores; all other scores were identical.</p>
+<p>
+<strong>Limits</strong></p>
+<ul>
+<li>
+Lower forecast loss does not prove lower cost. That is the question for Phase 4.</li>
+<li>
+Models were not retrained after day 28. Regular retraining would probably help in W05 and has not been tested.</li>
+<li>
+Two judging seeds. Intervals from 14 days are slightly too narrow.</li>
+<li>
+Demand is synthetic, and its patterns are ones that these features can describe.</li>
+</ul>
+<h2 id="e14-part-2-forecast-speed-2026-12-21">
+E14 (part 2): Forecast speed (2026-12-21)</h2>
+<ul>
+<li>
+<strong>Command:</strong> <code>python scripts/benchmark_forecast.py</code>, scenario W14, measured locally on the same laptop</li>
+<li>
+<strong>Outcome:</strong> one prediction takes 0.11 ms or less at the 95th percentile for every model tested. The controller decides every 15 seconds.</li>
+<li>
+<strong>Limits:</strong> This excludes building the inputs for a single live decision. In batch, inputs for 218,881 moments took 0.07 s. Training took 5 to 6 s on average for each LightGBM model, with other work running.</li>
+</ul>
+<h2 id="e03-validation-predictive-against-conventional-policies-2026-12-23">
+E03 (validation): Predictive against conventional policies (2026-12-23)</h2>
+<ul>
+<li>
+<strong>Question:</strong> Do policies that act on forecasts cost less than the best conventional policy at the same service targets?</li>
+<li>
+<strong>Command:</strong> <code>browserpool compare --config configs/experiments/predictive-validation.yaml --workers 8</code></li>
+<li>
+<strong>Design:</strong> 14 scenarios, days 28 to 32, 24 settings per tuned policy. Tuned on seeds 11, 17 and 23; judged on seeds 31, 37, 41 and 43, which nothing had used before. The plan was written before those seeds were replayed. In each scenario, one conventional and one predictive policy were picked on the tuning seeds alone.</li>
+<li>
+<strong>Kind of number:</strong> simulated, with assumed prices. Run <code>984841e92ed0</code>, 7,546 replays, 47 minutes with 8 processes.</li>
+<li>
+<strong>Results:</strong> <a href="results-validation.html">results/predictive-validation.md</a></li>
+</ul>
+<p>
+<strong>What it shows.</strong> Changes are in cost above cold start (ADR-009), with total cost in brackets.</p>
+<ol>
+<li>
+<strong>Forecasts pay off where demand has sharp structure:</strong> random surges -36.5% (total -6.3%), scheduled batches -13.5% (-2.4%), combined scenario -13.1% (-2.1%). All four seeds agree closely in each case.</li>
+<li>
+<strong>They make almost no difference in eight scenarios:</strong> between -0.2% and +1.8%. There, knowing the true rate would not help much either, so better forecasts are not the way to save money.</li>
+<li>
+<strong>Clustered bursts: no confirmed gain.</strong> The predictive policy cost 4.5% more and served 99.45% rather than 99.06%. At equal service on the tuning seeds it was about 19% cheaper, but its settings were too coarse to land there.</li>
+<li>
+<strong>Lasting jump: no clear gain.</strong> The 3% saving came with lower service (99.05% rather than 99.33%).</li>
+<li>
+<strong>Room remains</strong> in clustered bursts and the combined scenario. With the true rate, cost above cold start would be 55% and 38% lower than target tracking.</li>
+<li>
+<strong>Over capacity (W12):</strong> no policy met the targets.</li>
+<li>
+<strong>P5 and P6 are equally good.</strong> The simpler P5 is enough.</li>
+</ol>
+<p>
+<strong>Limits</strong></p>
+<ul>
+<li>
+In W04 the conventional policy itself missed the target slightly (98.96%), so the saving there did not come from worse service.</li>
+<li>
+Four seeds and four days each, with no confidence intervals. The held-out test will use ten seeds.</li>
+<li>
+The spec's goal, a 15% saving, was reached only on random surges.</li>
+<li>
+Demand patterns are synthetic, and the models' inputs suit them.</li>
+<li>
+Days 28 to 32 contain no W11 incidents or W13 metric gaps. E10 covers those.</li>
+</ul>
+<p>
+<strong>Development run:</strong> seeds 17 and 23, with an earlier drift guard, gave the same overall picture. See <a href="results-development.html">results/predictive-development.md</a> (run <code>346fd955557b</code>).</p>
+<h2 id="e10-drift-lost-metrics-and-incidents-2026-12-23">
+E10: Drift, lost metrics and incidents (2026-12-23)</h2>
+<ul>
+<li>
+<strong>Commands:</strong> <code>browserpool compare</code> with <code>predictive-stress.yaml</code>, <code>predictive-ablation.yaml</code> and <code>predictive-broken-model.yaml</code></li>
+<li>
+<strong>Kind of number:</strong> simulated, development seeds. Stress run <code>bc23e86c61be</code>.</li>
+<li>
+<strong>Results:</strong> <a href="results-stress.html">results/predictive-stress.md</a></li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Situation</th>
+<th>
+Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Slow, failing boots and a lost host</td>
+<td>
+Same cost as the timetable, with better service (99.52% against 99.17%)</td>
+</tr>
+<tr>
+<td>
+Counts missing for two hours a day while demand climbs</td>
+<td>
+12% dearer than the timetable, with better service (99.45% against 99.15%). At equal service, about 2% dearer. A timetable needs no live counts</td>
+</tr>
+<tr>
+<td>
+Lasting drop or jump in demand</td>
+<td>
+Within 1% of target tracking</td>
+</tr>
+<tr>
+<td>
+Model that cannot follow a jump (reserve 1)</td>
+<td>
+86.4% of requests within 1 second without the guard, 99.6% with it</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+<strong>First guard, corrected:</strong> handing over to a cautious policy after drift cost 56.32 at equal service, against 43.85 with no guard (W05, two seeds). Handing over with the same reserve costs 43.56 (ADR-015).</p>
+<p>
+<strong>Daily retraining</strong> changed cost at equal service by less than 1% in every scenario when the guard was on. Without the guard, it saved 6% after a lasting drop and cost 2% more after a lasting jump.</p>
+<p>
+<strong>Limits:</strong> Comparisons at equal service are interpolated on the seeds used for tuning. The stress scenarios use default model settings.</p>
+<h2 id="e03-and-e09-rehearsal-of-the-final-test-2026-12-24">
+E03 and E09: Rehearsal of the final test (2026-12-24)</h2>
+<ul>
+<li>
+<strong>Question:</strong> Does the final test run correctly from start to finish, and does its analysis answer the question? This is not evidence about the policies.</li>
+<li>
+<strong>Command:</strong> <code>browserpool final-test --workers 8</code></li>
+<li>
+<strong>Design:</strong> The <a href="final-test-plan.html">final test plan</a> on seeds 31, 37, 41 and 43, days 34 to 45, with the falling-demand stress test standing in for the unseen family.</li>
+<li>
+<strong>Outcome:</strong> 1,608 replays in about 31 minutes. Run <code>final-test-rehearsal-3edb62f7d5a8</code>.</li>
+<li>
+<strong>Problem found:</strong> On one random-surge seed, overlapping surges reached 1,215 requests in a minute. No policy could serve 99% within 1 second there, so the equal-service comparison had no answer. Two analysis rules were added; no policy or setting changed.</li>
+<li>
+<strong>Results:</strong> <a href="results-rehearsal.html">results/final-test-rehearsal.md</a> was made from the same saved replays with the final rules. The report saved with the run uses the earlier ones.</li>
+<li>
+<strong>Next step:</strong> Jai approves the plan. The real run has ten seeds and should take 70 to 90 minutes.</li>
+</ul>
+<h2 id="e03-and-e09-final-test-2026-12-24">
+E03 and E09: Final test (2026-12-24)</h2>
+<ul>
+<li>
+<strong>Question:</strong> On demand that nothing has seen, does a policy that acts on forecasts cost less than the best conventional policy, without worse service?</li>
+<li>
+<strong>Plan:</strong> <a href="final-test-plan.html">FINAL_TEST_PLAN.md</a>, approved by Jai before the data was opened. Nothing was changed afterwards.</li>
+<li>
+<strong>Command:</strong> <code>browserpool final-test --workers 8 --open-held-out</code></li>
+<li>
+<strong>Design:</strong> seeds 101 to 110 (W15: 201 to 205), days 45 to 56, settings frozen in Phase 4.</li>
+<li>
+<strong>Kind of number:</strong> simulated, held-out, assumed prices. Run <code>final-test-held-out-5146c13645b4</code>: 3,885 replays of 145 demand traces in 97 minutes on an Apple M5.</li>
+<li>
+<strong>Results:</strong> <a href="results-final-test.html">results/final-test.md</a>, the unedited report</li>
+</ul>
+<p>
+<strong>Primary claims</strong> (98.3% intervals; negative means that the predictive policy was cheaper)</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Scenario</th>
+<th>
+As tuned</th>
+<th>
+At equal service</th>
+<th>
+Total cost</th>
+<th>
+Finding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+W04 random surges</td>
+<td>
+-36.6% (-36.8 to -36.5)</td>
+<td>
+-37.9% (-41.4 to -34.4)</td>
+<td>
+-6.3%</td>
+<td>
+Cheaper, 15% goal met</td>
+</tr>
+<tr>
+<td>
+W14 combined</td>
+<td>
+-13.8% (-14.5 to -13.2)</td>
+<td>
+-10.5% (-11.4 to -9.6)</td>
+<td>
+-2.3%</td>
+<td>
+Cheaper, goal missed</td>
+</tr>
+<tr>
+<td>
+W03 scheduled batches</td>
+<td>
+-10.1% (-10.6 to -9.6)</td>
+<td>
+-9.4% (-9.9 to -8.8)</td>
+<td>
+-1.8%</td>
+<td>
+Cheaper, goal missed</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+<strong>Exploratory findings</strong> (95% intervals)</p>
+<ul>
+<li>
+<strong>Unseen family (W15):</strong> 35.9% cheaper as tuned and 18.4% cheaper at equal service. The second figure is the fairer one, because the general settings gave both policies more service than the target. The other predictive policy, P5, was only 0.8% cheaper than target tracking as tuned, so this result belongs to P6 with its general setting.</li>
+<li>
+<strong>Clustered bursts (W06):</strong> 4.7% dearer as tuned, with better service; 14.2% cheaper at equal service.</li>
+<li>
+<strong>Quiet nights (W10):</strong> dearer, by 0.8% as tuned and 2.8% at equal service.</li>
+<li>
+<strong>Seven scenarios</strong> (W01, W02, W07, W08, W09, W11, W13): practically the same.</li>
+<li>
+<strong>Lasting jump (W05):</strong> &quot;cheaper&quot; under the plan's rule, but not a saving to rely on. As tuned it was 6.4% cheaper with less service (99.48% against 99.66%). At equal service the difference was -0.2%.</li>
+<li>
+<strong>Over capacity (W12):</strong> no policy met the targets, so no claim is made.</li>
+<li>
+<strong>All 13 feasible known scenarios, equally weighted:</strong> 4.8% cheaper (4.7% to 4.9%).</li>
+</ul>
+<p>
+<strong>Checks after the run</strong></p>
+<ul>
+<li>
+Separate code that imports nothing from the project recalculated every change, interval and service level from the saved rows, and all of them matched. The first version gave a different equal-service figure for W08, because it interpolated along wasteful settings. Using only settings that no cheaper one beats, it agreed.</li>
+<li>
+All policies saw identical demand on every seed, all settings matched the frozen file, and the code did not change between opening the data and writing the report.</li>
+<li>
+<strong>Added after the results were known:</strong> repeating the equal-service comparison with straight-line interpolation leaves the primary and W15 findings unchanged. It changes W05 to +0.3%, so that finding depends on the method.</li>
+</ul>
+<p>
+<strong>Limits</strong></p>
+<ul>
+<li>
+<strong>Service below target:</strong> on W04 neither policy reached 99% within 1 second (98.54% and 98.59%), and three of ten seeds were compared at the conventional policy's own service. On W14 the predictive policy ended just below the target (98.97%), within the drop allowed by the plan.</li>
+<li>
+Intervals cover differences between seeds only. All seeds share one demand generator, one set of prices and one boot model.</li>
+<li>
+The test starts after the W05 and W09 changes, so it says nothing about the moment of change (see E10).</li>
+</ul>
+<p>
+<strong>Next step:</strong> check how the savings change with prices, boot times and traffic, on development data.</p>
+<h2 id="e08-sensitivity-to-prices-start-up-times-sessions-and-traffic-2026-12-24">
+E08: Sensitivity to prices, start-up times, sessions and traffic (2026-12-24)</h2>
+<p>
+Design, written before any of these replays:</p>
+<ul>
+<li>
+<strong>Question:</strong> Do the savings, and the lack of savings on smooth demand, survive other assumptions?</li>
+<li>
+<strong>Plan:</strong> <a href="https://github.com/jai0812/browserpool/blob/main/configs/sensitivity.yaml">configs/sensitivity.yaml</a>. One thing changes at a time.</li>
+<li>
+<strong>Data:</strong> W02, W03, W04 and W14; tuning seeds 11, 17 and 23, evaluation seeds 31, 37, 41 and 43, days 28 to 35. All were used in Phase 4, so this shows how results move, not new proof that they hold.</li>
+<li>
+<strong>Method:</strong> every policy is retuned for each condition with the same 24 settings. The cheapest conventional and predictive policies are then compared by the rules of the final test. The settings frozen in Phase 4 are replayed too, to show what happens when conditions change and nobody retunes.</li>
+<li>
+<strong>A saving survives</strong> a condition if both intervals lie below zero there.</li>
+<li>
+<strong>Expected:</strong> percentages hardly move with prices; slower starts and more traffic help forecasts on random surges, because the pool must cover a longer or larger surge; W02 stays practically the same.</li>
+<li>
+<strong>Not covered:</strong> the decision interval, because forecasts are made for 15-second steps; combinations of changes. Boot failures and limited capacity were covered by E10 and W12.</li>
+</ul>
+<p>
+Results:</p>
+<ul>
+<li>
+<strong>Command:</strong> <code>browserpool sensitivity --workers 7</code></li>
+<li>
+<strong>Kind of number:</strong> simulated, development data, assumed prices. Run <code>sensitivity-959f500cedb6</code>: 16,664 replays of 140 demand traces in 3 hours 9 minutes on an Apple M5.</li>
+<li>
+<strong>Report:</strong> <a href="results-sensitivity.html">results/sensitivity.md</a>, unedited</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Scenario</th>
+<th>
+Saving survives (of 11 changes)</th>
+<th>
+As tuned, across changes</th>
+<th>
+Where it does not survive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+W14 combined</td>
+<td>
+10</td>
+<td>
+-8.0% to -30.2%</td>
+<td>
+A quarter of the traffic: equal-service interval reaches +0.8%</td>
+</tr>
+<tr>
+<td>
+W03 scheduled batches</td>
+<td>
+9</td>
+<td>
+-0.0% to -21.7%</td>
+<td>
+10 s starts: equal service not reached. A quarter of the traffic: no saving as tuned, 6.0% at equal service</td>
+</tr>
+<tr>
+<td>
+W04 random surges</td>
+<td>
+3</td>
+<td>
+-8.0% to -55.8%</td>
+<td>
+Six changes: equal-service interval includes zero. 10 s starts and four times the traffic: equal service not reached</td>
+</tr>
+<tr>
+<td>
+W02 daily cycles</td>
+<td>
+–</td>
+<td>
+-2.6% to +4.7%</td>
+<td>
+Practically the same in 7 changes, dearer in 3 (3 s and 10 s starts, four times the traffic), cheaper in 1 (a quarter of the traffic)</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+<strong>What it shows</strong></p>
+<ol>
+<li>
+<strong>Prices hardly matter to the percentages,</strong> as expected. As tuned, W04 stays between -33.7% and -37.6%, W03 between -10.8% and -11.5%, and W14 between -9.0% and -10.7%. The share of the total bill does change: on W04 it runs from -2.7% to -10.8%.</li>
+<li>
+<strong>Batches and combined demand are robust</strong> to most changes. The 15% goal was met there only with four times the traffic.</li>
+<li>
+<strong>Random surges are not confirmed by the rule set beforehand,</strong> even under the usual assumptions (equal service: -30.7%, interval -64.8% to +3.5%). As tuned, the predictive policy was cheaper in all 11 changes.</li>
+<li>
+<strong>On smooth demand, forecasting can cost more.</strong> The expectation that W02 would stay practically the same failed in 4 of 11 changes.</li>
+<li>
+<strong>Settings must be retuned when conditions change.</strong> With the Phase 4 settings and a quarter of the traffic, the predictive policies served only 95.8% to 97.8% within 1 second. With 10 s starts they were dearer on W02, W03 and W14.</li>
+</ol>
+<p>
+<strong>Compared with the expectations:</strong> prices behaved as expected. Four times the traffic helped forecasts on random surges as tuned (-55.8%). Slower starts helped at 3 s (-44.7%) but not at 10 s (-32.0%), where cold start is a poor reference. W02 did not always stay the same.</p>
+<p>
+<strong>Looked at after the results were known:</strong> the wide W04 interval comes from one of the four seeds. On seed 43, overlapping surges nearly fill the pool, and both policies reach 99% only at the largest reserve tried, where they cost the same (+1.2%). The other three seeds save 37.4% to 45.3%. The rule and the finding were not changed.</p>
+<p>
+<strong>Checks:</strong> separate code that imports nothing from the project repeated the choice of policies and recalculated all 48 comparisons from the saved rows. All matched. Every policy saw identical demand, and the code did not change during the run.</p>
+<p>
+<strong>Limits</strong></p>
+<ul>
+<li>
+Four evaluation seeds that Phase 4 had already used, so this shows how results move and is not new proof.</li>
+<li>
+With 10 s starts and with four times the traffic, some reserves were tuned to the edge of the range tried (‡ in the report).</li>
+<li>
+Where cold start served under 95% by the deadline († in the report), percentages are understated.</li>
+</ul>
+<h2 id="e12-real-browser-starts-2026-12-25">
+E12: Real browser starts (2026-12-25)</h2>
+<p>
+Design, written before measuring:</p>
+<ul>
+<li>
+<strong>Question:</strong> On this Mac, how long does a request wait for a new Chrome process, and for one that was started earlier?</li>
+<li>
+<strong>Method:</strong> 40 cold and 40 prewarmed sessions in pairs, in random order, one browser at a time. Every session has a new process and an empty profile, loads one page owned by the project and is then destroyed. Three discarded starts first bring Chrome into the disk cache.</li>
+<li>
+<strong>Expectation:</strong> Prewarmed is much faster. A cold start on a fast laptop is probably well under the 2 s median assumed in the simulator, because no virtual machine or container has to start.</li>
+<li>
+<strong>Limits, known beforehand:</strong> One computer, headless, a tiny page and no load from other browsers. It says nothing about any cloud provider, and the simulator's assumptions will not be changed to fit it.</li>
+</ul>
+<p>
+Results:</p>
+<ul>
+<li>
+<strong>Command:</strong> <code>browserpool browser-demo</code> (exit 0)</li>
+<li>
+<strong>Kind of number:</strong> measured locally: Apple M5 on battery power, Chrome 159.0.8154.113</li>
+<li>
+<strong>Report:</strong> <a href="results-browser-starts.html">results/browser-starts.md</a></li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Condition</th>
+<th>
+Median wait</th>
+<th>
+5th to 95th percentile</th>
+<th>
+Ready within 1 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Cold</td>
+<td>
+0.311 s</td>
+<td>
+0.252 to 0.441 s</td>
+<td>
+40 of 40</td>
+</tr>
+<tr>
+<td>
+Prewarmed</td>
+<td>
+0.041 s</td>
+<td>
+0.038 to 0.044 s</td>
+<td>
+40 of 40</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+<strong>What it shows</strong></p>
+<ol>
+<li>
+Both expectations held. Prewarming removed about 0.27 s, nearly all of it the time to start and connect to the process.</li>
+<li>
+On this computer, cold starts already meet the 1-second target for this easy test. A warm pool is worth its cost only where starts are much slower, as the simulator assumes.</li>
+<li>
+Whoever uses these results should measure their own start-up times first. E08 tested 1, 3 and 10 seconds, but nothing as fast as this.</li>
+</ol>
+<p>
+<strong>Checks:</strong> no browser process was left after the run. A try-out with two sessions of each kind came first and is not included.</p>
+<p>
+<strong>Limits:</strong> also, starting and connecting could not be timed separately, and processor and memory use were not recorded.</p>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>

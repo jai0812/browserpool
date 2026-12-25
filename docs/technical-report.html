@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical report | BrowserPool</title>
+<meta name="description" content="Technical report for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/technical-report.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/technical-report.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html">Simple guide</a></li><li><a href="technical-report.html" aria-current=page>Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html">Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html">Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html">Experiments</a></li><li><a href="final-test-plan.html">Final test plan</a></li><li><a href="test-plan.html">Test plan</a></li><li><a href="progress.html">Progress report</a></li><li><a href="development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="browserpool-technical-report">
+BrowserPool: technical report</h1><details><summary>On this page</summary><ul class=toc><li><a href="#summary">Summary</a></li><li><a href="#the-problem">The problem</a></li><li><a href="#system-design">System design</a></li><li><a href="#policies-compared">Policies compared</a></li><li><a href="#forecasting">Forecasting</a></li><li><a href="#failing-safely">Failing safely</a></li><li><a href="#evaluation-method">Evaluation method</a></li><li><a href="#results">Results</a></li><li><a href="#held-out-test">Held-out test</a></li><li><a href="#what-it-means-for-the-whole-bill">What it means for the whole bill</a></li><li><a href="#sensitivity-to-the-assumptions">Sensitivity to the assumptions</a></li><li><a href="#real-browser-starts">Real browser starts</a></li><li><a href="#when-to-use-forecasting">When to use forecasting</a></li><li><a href="#verification">Verification</a></li><li><a href="#limitations">Limitations</a></li><li><a href="#reproducing-the-results">Reproducing the results</a></li></ul></details><p class="download"><a href="../reports/2-technical-report.docx" download>Download for Word</a></p>
+<p>
+Predictive autoscaling for pools of single-use cloud browsers, evaluated in simulation</p>
+<p>
+Jai Sharma, 25 December 2026. For engineers and industry readers.</p>
+<h1 id="summary">
+Summary</h1>
+<p>
+<strong>Question.</strong> Does scaling a warm pool on a demand forecast cost less than a well-tuned conventional autoscaler, at the same service level?</p>
+<p>
+<strong>Answer.</strong> Yes, where demand has sharp structure. On a held-out test run once under a plan fixed beforehand, forecasting cut the cost above cold start by 36.6% on random surges, 13.8% on combined effects and 10.1% on scheduled batches. Seven of the other ten feasible scenarios were practically the same. In a later check of other assumptions, savings on batches and combined effects mostly survived, while random surges were less certain.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Primary scenario</th>
+<th>
+Avoidable cost, as tuned</th>
+<th>
+At equal service</th>
+<th>
+Total cost</th>
+<th>
+Ready within 1 s</th>
+<th>
+15% goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Random surges</td>
+<td>
+-36.6% (-36.8 to -36.5)</td>
+<td>
+-37.9% (-41.4 to -34.4)</td>
+<td>
+-6.3%</td>
+<td>
+98.54% → 98.59%</td>
+<td>
+Met</td>
+</tr>
+<tr>
+<td>
+Combined effects</td>
+<td>
+-13.8% (-14.5 to -13.2)</td>
+<td>
+-10.5% (-11.4 to -9.6)</td>
+<td>
+-2.3%</td>
+<td>
+99.10% → 98.97%</td>
+<td>
+Missed</td>
+</tr>
+<tr>
+<td>
+Scheduled batches</td>
+<td>
+-10.1% (-10.6 to -9.6)</td>
+<td>
+-9.4% (-9.9 to -8.8)</td>
+<td>
+-1.8%</td>
+<td>
+99.30% → 99.28%</td>
+<td>
+Missed</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+Brackets hold 98.3% confidence intervals over ten seeds, so that all three hold together at 95%. Service is shown as conventional → predictive.</p>
+<blockquote>
+<p>
+<strong>Scope:</strong> every result is simulated, with invented demand and assumed prices. The project is independent and makes no claim about any provider's systems.</p>
+</blockquote>
+<h1 id="the-problem">
+The problem</h1>
+<p>
+Each session needs its own isolated browser, which is destroyed afterwards. A cold start is assumed to take 2 seconds at the median and 8 seconds at the 95th percentile. The service targets are <strong>99% of requests ready within 1 second</strong> and <strong>99.5% within the 10-second deadline</strong>.</p>
+<p>
+With no warm pool, only 4% to 13% of requests met the 1-second target in the first development comparison. A warm pool is therefore required, and the question is how large to keep it.</p>
+<p>
+A decision made now must cover demand until the next decision has taken effect. That is the lead time: a slow start plus the 15-second control interval.</p>
+<p>
+<img src="../images/lead_time.png" alt="The lead time that every policy plans for." loading="lazy" /></p>
+<h1 id="system-design">
+System design</h1>
+<p>
+<img src="../images/system.png" alt="Components and the flow of information." loading="lazy" /></p>
+<ul>
+<li>
+<strong>Demand generator.</strong> 14 development scenarios and one unseen family. A scenario file and a seed fully determine every request.</li>
+<li>
+<strong>Event engine.</strong> A purpose-built queue on integer microseconds, with an explicit order for simultaneous events. It models start-up times, failures, host capacity, queues, deadlines, cancellations and outages.</li>
+<li>
+<strong>Cost ledger.</strong> Exact time in each state, at $0.04 per browser-hour plus $0.001 per launch for a standard browser. These prices are assumptions.</li>
+<li>
+<strong>Policies.</strong> They see only what an operator could see. All of them share the same launch planner, limits and emergency starts.</li>
+</ul>
+<p>
+<img src="../images/lifecycle.png" alt="Browser lifecycle. A busy browser never becomes ready again." loading="lazy" /></p>
+<h1 id="policies-compared">
+Policies compared</h1>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Policy</th>
+<th>
+How it sizes the pool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Cold start</td>
+<td>
+No spares. The reference point</td>
+</tr>
+<tr>
+<td>
+Fixed</td>
+<td>
+A constant number</td>
+</tr>
+<tr>
+<td>
+Reactive</td>
+<td>
+Grows under pressure and shrinks after a calm period</td>
+</tr>
+<tr>
+<td>
+Target tracking</td>
+<td>
+Decaying average of recent demand over the lead time, plus a reserve that grows with its square root</td>
+</tr>
+<tr>
+<td>
+Scheduled</td>
+<td>
+A weekday and weekend timetable learned from past days</td>
+</tr>
+<tr>
+<td>
+Predictive point</td>
+<td>
+Same formula as target tracking, with a model's forecast in place of the average</td>
+</tr>
+<tr>
+<td>
+Predictive quantile</td>
+<td>
+A high quantile of forecast demand</td>
+</tr>
+<tr>
+<td>
+True rate</td>
+<td>
+Same formula, given the hidden true arrival rate. A reference that cannot be deployed</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+The point policy differs from target tracking only in its demand estimate, so a difference in cost comes from the forecast.</p>
+<p>
+<img src="../images/surge.png" alt="One surge handled by target tracking and by the predictive point policy." loading="lazy" /></p>
+<p>
+In this example, the moving average keeps the pool large after the surge has ended, while the model's forecast lets it shrink sooner.</p>
+<h1 id="forecasting">
+Forecasting</h1>
+<p>
+Seven models were compared: a constant, persistence, a seasonal average, a moving average, Poisson regression and two LightGBM variants. They use 31 causal inputs and predict arrivals 15, 30, 60 and 120 seconds ahead at five quantiles.</p>
+<p>
+<img src="../images/forecast_gain.png" alt="Reduction in pinball loss, the error measure for quantile forecasts." loading="lazy" /></p>
+<ul>
+<li>
+<strong>LightGBM earned its place in 5 of 15 demand series.</strong> A rule fixed before scoring preferred the simplest model within 1% of the best.</li>
+<li>
+<strong>On smooth demand there is little to learn.</strong> Knowing the true rate would remove less than 2% of the loss in 10 of 15 series. The rest is Poisson noise.</li>
+<li>
+<strong>Coverage was close to nominal.</strong> For the selected models, the 95% level covered 94% to 95.5% of outcomes.</li>
+<li>
+<strong>Lasting jumps broke the learned models.</strong> They scored 9% to 20% worse than a moving average there, which is why the controller has a drift guard.</li>
+</ul>
+<h1 id="failing-safely">
+Failing safely</h1>
+<p>
+<img src="../images/fallback.png" alt="Decision path at every control tick." loading="lazy" /></p>
+<p>
+In a stress test with a model that could not follow a jump in demand, the guard raised the share ready within 1 second from 86.4% to 99.6%. An earlier version switched to a more cautious policy and cost 28% more than having no guard, so it was replaced.</p>
+<h1 id="evaluation-method">
+Evaluation method</h1>
+<p>
+<img src="../images/splits.png" alt="Data splits by day." loading="lazy" /></p>
+<ul>
+<li>
+<strong>Paired replays.</strong> Every policy receives identical requests. The run stops if demand differs.</li>
+<li>
+<strong>Equal tuning effort.</strong> 24 settings for each adjustable policy.</li>
+<li>
+<strong>A denominator no policy can influence.</strong> Requests count by how long the client was willing to wait. Otherwise a slow policy would look better as its clients gave up.</li>
+<li>
+<strong>Two comparisons for each claim.</strong> Cost as tuned, and cost interpolated to exactly 99% within 1 second. A saving must hold in both.</li>
+<li>
+<strong>Seeds are the unit of evidence.</strong> Student's t intervals over whole seeds.</li>
+<li>
+<strong>One opening.</strong> The code records when held-out data is opened and refuses a different plan afterwards.</li>
+</ul>
+<p>
+<img src="../images/method.png" alt="From tuning to a claim." loading="lazy" /></p>
+<h1 id="results">
+Results</h1>
+<h2 id="held-out-test">
+Held-out test</h2>
+<p>
+3,885 replays covered 145 demand traces: ten seeds for each known scenario and five for the unseen family, over 11 days each.</p>
+<p>
+<img src="../images/final_changes.png" alt="Change in cost above cold start, with confidence intervals." loading="lazy" /></p>
+<ul>
+<li>
+<strong>The savings held.</strong> They were close to the validation figures, on seeds and days that nothing had seen.</li>
+<li>
+<strong>The unseen family was 18.4% cheaper at equal service</strong> (-19.0 to -17.8), using general settings. This is exploratory: the simpler point policy saved under 1% there as tuned.</li>
+<li>
+<strong>Clustered bursts were mixed:</strong> 4.7% dearer as tuned with better service, and 14.2% cheaper at equal service.</li>
+<li>
+<strong>Quiet nights were dearer,</strong> by 0.8% as tuned and 2.8% at equal service.</li>
+<li>
+<strong>The lasting jump is not a reliable saving.</strong> The equal-service difference is about zero, and its sign depends on the interpolation method.</li>
+<li>
+<strong>Above capacity, no policy met the targets,</strong> so no claim is made.</li>
+<li>
+<strong>Across the 13 feasible known scenarios,</strong> the average change was -4.8%.</li>
+</ul>
+<p>
+<img src="../images/held_up.png" alt="Validation against the final test." loading="lazy" /></p>
+<h2 id="what-it-means-for-the-whole-bill">
+What it means for the whole bill</h2>
+<p>
+Sessions dominate the cost, so a large cut in avoidable cost is a small cut in the total.</p>
+<p>
+<img src="../images/final_bill.png" alt="Total cost, split into unavoidable and avoidable parts." loading="lazy" /></p>
+<p>
+<img src="../images/surge_costs.png" alt="Avoidable cost of every policy on random surges." loading="lazy" /></p>
+<h2 id="sensitivity-to-the-assumptions">
+Sensitivity to the assumptions</h2>
+<p>
+One assumption changed at a time and every policy was retuned with the same 24 settings. This used development data and four seeds from Phase 4, so it shows how results move and is not new proof. By a rule written beforehand, a saving survives if both intervals, as tuned and at equal service, lie below zero.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Scenario</th>
+<th>
+Survives (of 11 changes)</th>
+<th>
+As tuned, across changes</th>
+<th>
+Exceptions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Combined effects</td>
+<td>
+10</td>
+<td>
+-8.0% to -30.2%</td>
+<td>
+A quarter of the traffic</td>
+</tr>
+<tr>
+<td>
+Scheduled batches</td>
+<td>
+9</td>
+<td>
+0.0% to -21.7%</td>
+<td>
+10 s starts, a quarter of the traffic</td>
+</tr>
+<tr>
+<td>
+Random surges</td>
+<td>
+3</td>
+<td>
+-8.0% to -55.8%</td>
+<td>
+Six inconclusive, two where equal service was not reached</td>
+</tr>
+<tr>
+<td>
+Daily cycles</td>
+<td>
+No saving to begin with</td>
+<td>
+-2.6% to +4.7%</td>
+<td>
+Dearer with 3 s and 10 s starts and with four times the traffic</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+<img src="../images/sensitivity.png" alt="Change at equal service, with 95% confidence intervals. &quot;n/a&quot; means equal service was not reached." loading="lazy" /></p>
+<ul>
+<li>
+<strong>Prices barely move the percentages,</strong> although they change the share of the total bill.</li>
+<li>
+<strong>Random surges are not confirmed here,</strong> even under the usual assumptions: -30.7% at equal service, with an interval from -64.8% to +3.5%. Looking afterwards, one of the four seeds is the cause. Its surges overlap and nearly fill the pool, so both policies need the largest reserve tried. The other three seeds save 37% to 45%.</li>
+<li>
+<strong>Settings do not transfer.</strong> With settings frozen in Phase 4 and a quarter of the traffic, the predictive policies served only 95.8% to 97.8% within 1 second. Retune when traffic or start-up times change.</li>
+</ul>
+<h2 id="real-browser-starts">
+Real browser starts</h2>
+<p>
+Measured on one laptop (Apple M5, Chrome 159, headless), with 40 sessions of each kind in random order. Every session had its own process and empty profile, and loaded a small local page.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Start</th>
+<th>
+Median wait</th>
+<th>
+5th to 95th percentile</th>
+<th>
+Ready within 1 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Cold</td>
+<td>
+0.311 s</td>
+<td>
+0.252 to 0.441 s</td>
+<td>
+40 of 40</td>
+</tr>
+<tr>
+<td>
+Prewarmed</td>
+<td>
+0.041 s</td>
+<td>
+0.038 to 0.044 s</td>
+<td>
+40 of 40</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+The simulator assumes a 2 s median, which allows for a cloud service that also starts a machine or container. At laptop speeds, cold starts would already meet the 1-second target for this page. Measure real start-up times before paying for a warm pool. This is not a measurement of any provider.</p>
+<h1 id="when-to-use-forecasting">
+When to use forecasting</h1>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Situation</th>
+<th>
+Suggestion from these results</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Smooth or strongly regular demand</td>
+<td>
+Use target tracking or a timetable. Forecasting adds complexity for little gain</td>
+</tr>
+<tr>
+<td>
+Traffic or start-up times that change</td>
+<td>
+Tune the policy again. Old settings can miss the target</td>
+</tr>
+<tr>
+<td>
+Surges with a typical length</td>
+<td>
+Forecasting is worth testing. In the example above, the gain came from releasing spares sooner</td>
+</tr>
+<tr>
+<td>
+Scheduled jobs</td>
+<td>
+Modest gain over a timetable</td>
+</tr>
+<tr>
+<td>
+Demand that can change for good</td>
+<td>
+Use a drift guard and a conventional fallback</td>
+</tr>
+<tr>
+<td>
+Demand near capacity</td>
+<td>
+Add capacity first. No policy can fix it</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="verification">
+Verification</h1>
+<ul>
+<li>
+<strong>Tests:</strong> 341 passed, none failed or skipped. Coverage is 94% overall and 97% for the simulator, policies, forecasting and evaluation.</li>
+<li>
+<strong>Random search:</strong> 48,000 random workloads, with every rule checked after every event.</li>
+<li>
+<strong>Outside answers:</strong> with a fixed start-up time, ready times match a textbook recursion to the microsecond. Waiting times agree with the Erlang C formula within sampling error.</li>
+<li>
+<strong>Planted bugs:</strong> faults such as reusing a browser were added on purpose, and the checks caught them.</li>
+<li>
+<strong>Speed:</strong> about 150,000 to 190,000 requests per second on one core of an Apple M5.</li>
+</ul>
+<p>
+<img src="../images/tests.png" alt="Tests at the end of each step." loading="lazy" /></p>
+<h1 id="limitations">
+Limitations</h1>
+<ul>
+<li>
+<strong>External validity.</strong> Demand, prices and start-up times are synthetic. Nothing here shows that the savings hold on real traffic.</li>
+<li>
+<strong>Service on random surges.</strong> Neither policy reached 99% within 1 second. On some seeds, overlapping surges exceeded the 300-browser limit. Three of ten seeds were compared at the conventional policy's own service level.</li>
+<li>
+<strong>Service on combined effects.</strong> The predictive policy ended just below the target, at 98.97%. The plan allowed a drop of up to 0.5 points.</li>
+<li>
+<strong>Interval meaning.</strong> Intervals cover differences between seeds, not errors in the assumptions.</li>
+<li>
+<strong>Client behaviour.</strong> Clients never retry, and session length does not depend on the customer.</li>
+</ul>
+<h1 id="reproducing-the-results">
+Reproducing the results</h1>
+<p>
+The project needs <code>uv</code>, Make and, on a Mac, <code>libomp</code>. After setup it runs offline.</p>
+<pre><code class="language-bash">make setup
+make check
+uv run browserpool compare --config configs/experiments/predictive-validation.yaml --workers 8
+uv run browserpool sensitivity --workers 7
+</code></pre>
+<p>
+The complete report contains the experiment records, decisions and full result tables.</p>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>

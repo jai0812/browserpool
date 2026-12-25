@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production readiness | BrowserPool</title>
+<meta name="description" content="Production readiness for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/production-readiness.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/production-readiness.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html">Simple guide</a></li><li><a href="technical-report.html">Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html">Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html" aria-current=page>Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html">Experiments</a></li><li><a href="final-test-plan.html">Final test plan</a></li><li><a href="test-plan.html">Test plan</a></li><li><a href="progress.html">Progress report</a></li><li><a href="development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="production-readiness">
+Production readiness</h1><details><summary>On this page</summary><ul class=toc><li><a href="#is-it-worth-trying">Is it worth trying?</a></li><li><a href="#what-exists-and-what-is-missing">What exists and what is missing</a></li><li><a href="#how-to-introduce-it">How to introduce it</a></li><li><a href="#when-to-stop">When to stop</a></li><li><a href="#what-to-watch">What to watch</a></li><li><a href="#known-risks">Known risks</a></li></ul></details>
+<p>
+<strong>Status:</strong> a plan. None of the steps below has been carried out. BrowserPool has only run in simulation, plus one measurement of real browser starts on a laptop.</p>
+<p>
+This page answers the question an engineering team would ask next: what would it take to run this for real, and what would make us stop?</p>
+<h2 id="is-it-worth-trying">
+Is it worth trying?</h2>
+<p>
+Check these in order. A &quot;no&quot; ends the exercise cheaply.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Question</th>
+<th>
+Why it decides</th>
+<th>
+Evidence here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Are cold starts slower than your target?</td>
+<td>
+If a cold start already meets it, no spares are needed</td>
+<td>
+On one laptop, cold Chrome starts took 0.31 s, and all 40 met the 1-second target (<a href="experiments.html">E12</a>)</td>
+</tr>
+<tr>
+<td>
+Is idle capacity a real part of the bill?</td>
+<td>
+Only that part can shrink. Sessions must be paid for anyway</td>
+<td>
+A 36.6% cut in avoidable cost was 6.3% of the whole bill on random surges</td>
+</tr>
+<tr>
+<td>
+Does demand surge, or follow set times?</td>
+<td>
+Smooth demand leaves nothing for a forecast to add</td>
+<td>
+Seven of 13 feasible scenarios in the final test were practically the same</td>
+</tr>
+<tr>
+<td>
+Is a simple autoscaler already well tuned?</td>
+<td>
+Tuning is cheaper than machine learning</td>
+<td>
+Wider tuning changed the cheapest conventional policy in 8 of 13 scenarios</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-exists-and-what-is-missing">
+What exists and what is missing</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Need</th>
+<th>
+Today</th>
+<th>
+Still to build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Decision logic</td>
+<td>
+Tested, with limits, a fallback and a drift guard</td>
+<td>
+An adapter to a real orchestrator</td>
+</tr>
+<tr>
+<td>
+Demand input</td>
+<td>
+Simulated counts, with tests for late and missing data</td>
+<td>
+A real metrics feed</td>
+</tr>
+<tr>
+<td>
+Forecasts</td>
+<td>
+Retrained daily; prepared before a replay</td>
+<td>
+A live prediction service and a model store</td>
+</tr>
+<tr>
+<td>
+Speed</td>
+<td>
+One prediction takes 0.11 ms or less at the 95th percentile on an Apple M5</td>
+<td>
+A measurement of the whole decision path</td>
+</tr>
+<tr>
+<td>
+Monitoring</td>
+<td>
+Local Prometheus metrics and a Grafana dashboard</td>
+<td>
+Alerts and an on-call guide</td>
+</tr>
+<tr>
+<td>
+Isolation</td>
+<td>
+One session per browser, checked after every simulated event</td>
+<td>
+Enforcement by the real platform</td>
+</tr>
+<tr>
+<td>
+Access control</td>
+<td>
+The API listens on the local computer only</td>
+<td>
+Sign-in, permissions and an audit trail</td>
+</tr>
+<tr>
+<td>
+Packaging</td>
+<td>
+A locked Python environment</td>
+<td>
+A container and automatic builds</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-to-introduce-it">
+How to introduce it</h2>
+<p>
+Each step has a way back. The current autoscaler stays in place throughout.</p>
+<ol>
+<li>
+<strong>Record.</strong> Collect arrivals, start-up times and session lengths for at least four weeks. Replay them in the simulator and tune every policy again. Settings from this project do not transfer.</li>
+<li>
+<strong>Shadow.</strong> Run the controller beside the current one. Log what it would have done and change nothing.</li>
+<li>
+<strong>Canary.</strong> Let it size a small, separate pool. Compare that pool with a matched one under the current autoscaler.</li>
+<li>
+<strong>Expand.</strong> Increase its share of traffic only while the service target holds.</li>
+</ol>
+<h2 id="when-to-stop">
+When to stop</h2>
+<p>
+Hand control back to the conventional autoscaler if any of these happens:</p>
+<ul>
+<li>
+Fewer than 99% of requests are ready within 1 second for longer than the agreed period.</li>
+<li>
+The fallback is in control for most of a day. The forecast is then adding risk and no value.</li>
+<li>
+Savings at equal service are within 2%. A simpler system is worth more than that.</li>
+</ul>
+<h2 id="what-to-watch">
+What to watch</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Signal</th>
+<th>
+Why</th>
+<th>
+First response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Share ready within 1 second</td>
+<td>
+The promise to customers</td>
+<td>
+Raise the safety reserve</td>
+</tr>
+<tr>
+<td>
+Requests waiting</td>
+<td>
+Shows a shortage before the share moves</td>
+<td>
+Check start-up failures and capacity</td>
+</tr>
+<tr>
+<td>
+Spare browsers</td>
+<td>
+Where avoidable money goes</td>
+<td>
+Compare with the forecast</td>
+</tr>
+<tr>
+<td>
+Fallback decisions, by reason</td>
+<td>
+Shows a broken feed or a stale model</td>
+<td>
+Fix the feed or retrain</td>
+</tr>
+<tr>
+<td>
+Failed starts</td>
+<td>
+A shortage that no forecast can solve</td>
+<td>
+Check the browser image and hosts</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="known-risks">
+Known risks</h2>
+<ul>
+<li>
+<strong>Surprise surges.</strong> The model reacts well once a surge begins, but it cannot foresee one that nothing announces.</li>
+<li>
+<strong>Retries.</strong> Real clients retry after a failure, which can turn a shortage into a flood. The simulator does not model this.</li>
+<li>
+<strong>Feedback.</strong> Faster service may attract more use. The simulator assumes that demand does not depend on the policy.</li>
+<li>
+<strong>Overload.</strong> No autoscaler met the target when demand exceeded capacity. That needs admission control or more machines.</li>
+</ul>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>

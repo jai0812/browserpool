@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final test plan | BrowserPool</title>
+<meta name="description" content="Final test plan for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/final-test-plan.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/final-test-plan.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html">Simple guide</a></li><li><a href="technical-report.html">Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html">Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html">Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html">Experiments</a></li><li><a href="final-test-plan.html" aria-current=page>Final test plan</a></li><li><a href="test-plan.html">Test plan</a></li><li><a href="progress.html">Progress report</a></li><li><a href="development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="plan-for-the-final-test">
+Plan for the final test</h1><details><summary>On this page</summary><ul class=toc><li><a href="#question">Question</a></li><li><a href="#data">Data</a></li><li><a href="#what-is-frozen">What is frozen</a></li><li><a href="#what-is-measured">What is measured</a></li><li><a href="#claims">Claims</a></li><li><a href="#expectation">Expectation</a></li><li><a href="#rules">Rules</a></li><li><a href="#what-the-rehearsal-changed">What the rehearsal changed</a></li><li><a href="#known-limits">Known limits</a></li><li><a href="#command">Command</a></li></ul></details>
+<p>
+Written on 2026-12-24, before any held-out data was read. <strong>Status: approved by Jai on 2026-12-24, before the data was opened.</strong></p>
+<p>
+Machine-readable version: <a href="https://github.com/jai0812/browserpool/blob/main/configs/final-test.yaml">configs/final-test.yaml</a>. Frozen settings: <a href="https://github.com/jai0812/browserpool/blob/main/configs/final-policies.yaml">configs/final-policies.yaml</a>.</p>
+<h2 id="question">
+Question</h2>
+<p>
+On demand that nothing has seen, does a policy that acts on forecasts cost less than the best conventional policy, without worse service?</p>
+<h2 id="data">
+Data</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+</th>
+<th>
+Known scenarios (W01–W14)</th>
+<th>
+Unseen family (W15)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Seeds</td>
+<td>
+101 to 110</td>
+<td>
+201 to 205</td>
+</tr>
+<tr>
+<td>
+Days</td>
+<td>
+45 to 56</td>
+<td>
+45 to 56</td>
+</tr>
+<tr>
+<td>
+Settings</td>
+<td>
+Tuned per scenario in Phase 4</td>
+<td>
+One general setting per policy</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+W15 has an evening peak in Tokyo time, busy weekends, half-hour surges and small jobs every four hours. No policy has been compared on it.</p>
+<h2 id="what-is-frozen">
+What is frozen</h2>
+<ul>
+<li>
+<strong>Settings:</strong> those chosen on tuning seeds 11, 17 and 23 in run <code>predictive-validation-984841e92ed0</code>. Nothing is tuned again.</li>
+<li>
+<strong>The two policies compared in each scenario:</strong> the cheapest conventional and the cheapest predictive policy that met the targets on those seeds.</li>
+<li>
+<strong>General settings for W15:</strong> for each policy, the setting that met the targets in most scenarios, then the cheapest.</li>
+<li>
+<strong>Learning data:</strong> forecasts retrain daily on the 28 days before. The timetable learns from the 28 days just before the test, days 17 to 45.</li>
+</ul>
+<h2 id="what-is-measured">
+What is measured</h2>
+<p>
+The change in cost above cold start (ADR-009), in two ways:</p>
+<ol>
+<li>
+<strong>As tuned:</strong> both policies with their frozen settings.</li>
+<li>
+<strong>At equal service:</strong> both policies replayed at every reserve setting in the plan, and compared where exactly 99% of requests are ready within 1 second. On a seed where 99% is out of range, they are compared at the service the conventional policy gave.</li>
+</ol>
+<p>
+Total cost and service are always shown beside them.</p>
+<h2 id="claims">
+Claims</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Finding</th>
+<th>
+Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Cheaper</td>
+<td>
+Both intervals lie wholly below zero, and service is at most 0.5 points lower</td>
+</tr>
+<tr>
+<td>
+Goal met</td>
+<td>
+As above, and both intervals lie wholly beyond a 15% saving</td>
+</tr>
+<tr>
+<td>
+Dearer</td>
+<td>
+Both intervals lie wholly above zero</td>
+</tr>
+<tr>
+<td>
+Practically the same</td>
+<td>
+Both intervals lie wholly within 2% of zero</td>
+</tr>
+<tr>
+<td>
+Partly cheaper</td>
+<td>
+Only one of the two intervals is below zero; the report says which</td>
+</tr>
+<tr>
+<td>
+No clear difference</td>
+<td>
+Anything else</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>
+<strong>Primary scenarios:</strong> scheduled batches (W03), random surges (W04) and combined (W14), where validation showed clear savings. Their intervals are 98.3%, so that all three hold together with 95% confidence.</li>
+<li>
+<strong>Everything else is exploratory,</strong> with 95% intervals. The average over all scenarios with reachable targets is reported too, so that wins cannot be picked out.</li>
+<li>
+<strong>Intervals</strong> treat each seed as one observation (Student's t).</li>
+</ul>
+<h2 id="expectation">
+Expectation</h2>
+<p>
+From validation and the rehearsal, the 15% goal should be met on random surges. Batches and combined demand saved 10 to 14%, so they will probably save money but miss the goal. The goal stays at 15% regardless.</p>
+<h2 id="rules">
+Rules</h2>
+<ul>
+<li>
+The held-out data is opened once. The program records each opening in <code>configs/held-out-openings.json</code> and refuses a different plan afterwards.</li>
+<li>
+Every scenario is reported, including failures and W12, where no policy can meet the targets.</li>
+<li>
+If a bug is found afterwards, the original result stays published beside any corrected one.</li>
+</ul>
+<h2 id="what-the-rehearsal-changed">
+What the rehearsal changed</h2>
+<p>
+The whole plan was run on seeds 31, 37, 41 and 43, days 34 to 45, which had been used or were free to use (<a href="results-rehearsal.html">results</a>). Two rules were added afterwards, before the held-out data was read:</p>
+<ul>
+<li>
+<strong>Comparing where 99% is out of range.</strong> On one random-surge seed two surges overlapped and demand reached 1,215 requests in a minute, more than the 300-browser limit can serve. No policy could reach 99%, so the first rule gave no answer. Under the added rule it gives one. On seeds where both rules work, they differ by at most 4 points.</li>
+<li>
+<strong>Practically the same.</strong> Differences of about 1% were being called wins.</li>
+</ul>
+<p>
+No policy or setting was changed.</p>
+<h2 id="known-limits">
+Known limits</h2>
+<ul>
+<li>
+Days 45 to 56 come after the changes in W05 and W09 (day 30), so this test does not cover the moment of change. E10 does.</li>
+<li>
+The timetable is not refreshed during the 11 days, while models retrain daily. Demand patterns do not change in that period.</li>
+<li>
+Demand is synthetic and prices are assumed.</li>
+</ul>
+<h2 id="command">
+Command</h2>
+<pre><code class="language-bash">browserpool final-test --workers 8 --open-held-out
+</code></pre>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>

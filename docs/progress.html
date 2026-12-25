@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress report | BrowserPool</title>
+<meta name="description" content="Progress report for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/progress.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/progress.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html">Simple guide</a></li><li><a href="technical-report.html">Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html">Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html">Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html">Experiments</a></li><li><a href="final-test-plan.html">Final test plan</a></li><li><a href="test-plan.html">Test plan</a></li><li><a href="progress.html" aria-current=page>Progress report</a></li><li><a href="development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="progress-report-25-december-2026">
+Progress report: 25 December 2026</h1><details><summary>On this page</summary><ul class=toc><li><a href="#the-idea-in-one-minute">The idea in one minute</a></li><li><a href="#phase-0-foundations">Phase 0: foundations</a></li><li><a href="#phase-1-the-simulator">Phase 1: the simulator</a></li><li><a href="#phase-2-conventional-policies">Phase 2: conventional policies</a></li><li><a href="#phase-3-forecasting">Phase 3: forecasting</a></li><li><a href="#phase-4-acting-on-forecasts">Phase 4: acting on forecasts</a></li><li><a href="#phase-5-the-final-test">Phase 5: the final test</a></li><li><a href="#phase-5-do-the-savings-survive-other-assumptions">Phase 5: do the savings survive other assumptions?</a></li><li><a href="#phase-6-something-to-run-and-watch">Phase 6: something to run and watch</a></li><li><a href="#phase-7-website">Phase 7: website</a></li><li><a href="#in-numbers">In numbers</a></li><li><a href="#what-is-not-proven-yet">What is not proven yet</a></li><li><a href="#next">Next</a></li></ul></details>
+<p>
+Phases 0 to 3 were completed on 21 December and Phase 4 on 23 December. Phase 5, with the final test and a check of other assumptions, was finished on 24 December. Phase 6 and the Phase 7 website were built on 25 December. This page explains what was built, what it showed and what comes next. For full detail, follow the links.</p>
+<h2 id="the-idea-in-one-minute">
+The idea in one minute</h2>
+<p>
+Cloud browsers take seconds to start, so providers keep some running in advance. Too few means slow service, and too many wastes money. This project asks whether predicting demand gives a better balance than reacting to it.</p>
+<p>
+To answer that fairly, three things are needed: a simulator that can be trusted, strong conventional policies to compete against, and forecasts that never see the future. Those came first. Phase 4 then put them together.</p>
+<h2 id="phase-0-foundations">
+Phase 0: foundations</h2>
+<ul>
+<li>
+Turned the project plan into working rules, ten short task guides and a list of design decisions.</li>
+<li>
+Set up a locked Python environment with automatic format, lint, type and test checks.</li>
+<li>
+Broke each check on purpose to confirm that it fails when it should.</li>
+</ul>
+<h2 id="phase-1-the-simulator">
+Phase 1: the simulator</h2>
+<ul>
+<li>
+<strong>Built:</strong> a demand generator with 14 scenarios, and a simulator covering browser start-up, queues, deadlines, failures, host limits and cost.</li>
+<li>
+<strong>Checked against outside answers:</strong> a textbook formula (exact match) and queueing theory (within sampling error).</li>
+<li>
+<strong>Found and fixed four bugs.</strong> The most interesting: after a host failure, an interrupted request waited although a browser was idle on another host. Only a deep random search found it, so that search now runs at the end of every phase.</li>
+<li>
+<strong>Changed from the plan:</strong> requests that customers cancelled are not simply left out of the score. Leaving them out would reward slow policies, because slower service gives people more time to cancel. See ADR-007.</li>
+</ul>
+<h2 id="phase-2-conventional-policies">
+Phase 2: conventional policies</h2>
+<ul>
+<li>
+<strong>Built:</strong> five policies, a fair comparison tool and a command line.</li>
+<li>
+<strong>Learned:</strong> no single policy wins everywhere. A learned timetable was cheapest in 7 of the 13 scenarios where the target could be met, target tracking in 4, and the reactive policy and a fixed pool in 1 each.</li>
+<li>
+<strong>Corrected:</strong> the first search tried too narrow a range of settings and made these policies look too expensive. Widening it changed the cheapest policy in 8 scenarios and made the competition tougher.</li>
+<li>
+<strong>Decided:</strong> savings will be measured against the cost above keeping no spare browsers, because most of the total bill is unavoidable. See ADR-009.</li>
+</ul>
+<h2 id="phase-3-forecasting">
+Phase 3: forecasting</h2>
+<ul>
+<li>
+<strong>Built:</strong> 31 inputs based only on past demand, seven models from a constant to LightGBM, and checks on how honest their uncertainty is.</li>
+<li>
+<strong>Learned:</strong> LightGBM cut forecast error by 4% to 19% on surges, bursts, batch jobs and quiet nights. On smooth demand, even perfect knowledge of the true rate would gain less than 2%.</li>
+<li>
+<strong>Weakness found:</strong> when demand jumped and stayed high, every learned model did worse than a moving average.</li>
+<li>
+<strong>Consequence:</strong> LightGBM is used only where it clearly helps, in 5 of 15 demand series.</li>
+</ul>
+<h2 id="phase-4-acting-on-forecasts">
+Phase 4: acting on forecasts</h2>
+<ul>
+<li>
+<strong>Built:</strong> two predictive policies, daily retraining, a safe fallback and a guard that notices when a model has gone wrong.</li>
+<li>
+<strong>Learned:</strong> on four new random seeds, forecasts cut the cost a policy can influence by 36% on random surges and by about 13% on batch jobs and combined demand. The total bill fell by 2% to 6%.</li>
+<li>
+<strong>Just as important:</strong> in eight of the 13 feasible scenarios they made almost no difference. A moving average or a timetable is enough there.</li>
+<li>
+<strong>Corrected:</strong> the first guard was too cautious and cost more than having none. It now switches to a conventional policy with the same reserve.</li>
+<li>
+<strong>Surprise:</strong> a worse forecast does not always cost more. After a lasting jump, the models' larger errors barely changed the bill.</li>
+</ul>
+<h2 id="phase-5-the-final-test">
+Phase 5: the final test</h2>
+<ul>
+<li>
+<strong>How it worked:</strong> the policies, settings, savings goal and rules for claims were fixed in a <a href="final-test-plan.html">written plan</a> and rehearsed. Then the locked data was opened once: ten new random seeds, later days and one new demand pattern.</li>
+<li>
+<strong>Learned:</strong> the Phase 4 savings held. The avoidable cost fell by 37% on random surges, 14% on combined demand and 10% on batch jobs, with intervals that rule out chance differences between seeds.</li>
+<li>
+<strong>Goal:</strong> the 15% target was met on random surges, and missed on the other two main scenarios.</li>
+<li>
+<strong>New pattern:</strong> 18% cheaper at the same service, without any tuning for it.</li>
+<li>
+<strong>Just as important:</strong> seven of the other ten feasible scenarios were practically the same, and quiet nights cost slightly more.</li>
+<li>
+<strong>Checked twice:</strong> separate code recalculated the results from the saved data and agreed. See the <a href="results-final-test.html">full report</a>.</li>
+</ul>
+<h2 id="phase-5-do-the-savings-survive-other-assumptions">
+Phase 5: do the savings survive other assumptions?</h2>
+<ul>
+<li>
+<strong>How it worked:</strong> one assumption changed at a time, on development data, and every policy was tuned again.</li>
+<li>
+<strong>Mostly yes for batch jobs and combined demand:</strong> the savings survived 9 and 10 of 11 changes.</li>
+<li>
+<strong>Less certain for random surges:</strong> forecasting was cheaper in all 11 changes with the tuned settings, but only 3 passed the stricter rule. One of the four random seeds had surges that nearly filled the pool.</li>
+<li>
+<strong>Prices hardly mattered</strong> to the percentages.</li>
+<li>
+<strong>On smooth demand, forecasting sometimes cost more,</strong> with slower starts or four times the traffic.</li>
+<li>
+<strong>Lesson:</strong> settings must be tuned again when conditions change. Old settings missed the service target when traffic fell. See the <a href="results-sensitivity.html">full table</a>.</li>
+</ul>
+<h2 id="phase-6-something-to-run-and-watch">
+Phase 6: something to run and watch</h2>
+<ul>
+<li>
+<strong>Real browsers:</strong> on this laptop, a cold Chrome start took 0.31 s and a prewarmed one 0.04 s. The simulator assumes 2 s, because cloud services may also have to start a machine. Anyone using these results should measure their own start-up time first. See <a href="results-browser-starts.html">the measurement</a>.</li>
+<li>
+<strong>Local API:</strong> starts approved simulations and returns their results. Only the computer it runs on can reach it.</li>
+<li>
+<strong>Dashboard:</strong> Grafana shows demand, forecasts, browsers, waiting times and cost while a simulation runs.</li>
+</ul>
+<h2 id="phase-7-website">
+Phase 7: website</h2>
+<ul>
+<li>
+A recorded surge shows both autoscalers side by side, browser by browser.</li>
+<li>
+Visitors can try to beat the autoscaler, size their own pool, and explore the results and assumptions.</li>
+<li>
+It covers the daily timeline, the challenges, questions a company would ask, and every document and report.</li>
+<li>
+Its address is <a href="https://browserpool.sharmajai.com">browserpool.sharmajai.com</a>.</li>
+</ul>
+<h2 id="in-numbers">
+In numbers</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Measure</th>
+<th>
+Value</th>
+<th>
+Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Tests</td>
+<td>
+341 passed, 0 failed, 0 skipped</td>
+<td>
+Measured</td>
+</tr>
+<tr>
+<td>
+Random workloads checked</td>
+<td>
+48,000</td>
+<td>
+Measured</td>
+</tr>
+<tr>
+<td>
+Replays in the Phase 4 comparison</td>
+<td>
+7,546</td>
+<td>
+Simulated</td>
+</tr>
+<tr>
+<td>
+Replays in the final test</td>
+<td>
+3,885</td>
+<td>
+Simulated</td>
+</tr>
+<tr>
+<td>
+Replays in the sensitivity check</td>
+<td>
+16,664</td>
+<td>
+Simulated</td>
+</tr>
+<tr>
+<td>
+Demand scenarios</td>
+<td>
+14, plus 3 stress tests</td>
+<td>
+–</td>
+</tr>
+<tr>
+<td>
+Policies</td>
+<td>
+5 conventional, 2 predictive</td>
+<td>
+–</td>
+</tr>
+<tr>
+<td>
+Forecast models</td>
+<td>
+7, plus calibration</td>
+<td>
+–</td>
+</tr>
+<tr>
+<td>
+Recorded design decisions</td>
+<td>
+21</td>
+<td>
+–</td>
+</tr>
+<tr>
+<td>
+Simulator speed</td>
+<td>
+about 150,000 to 190,000 requests per second</td>
+<td>
+Measured on an Apple M5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-is-not-proven-yet">
+What is not proven yet</h2>
+<ul>
+<li>
+That savings on random surges hold at strictly equal service under other assumptions. The final test showed them under the usual ones.</li>
+<li>
+That any of this applies to real traffic.</li>
+</ul>
+<h2 id="next">
+Next</h2>
+<ol>
+<li>
+Replay real demand logs, following the <a href="production-readiness.html">production plan</a>.</li>
+<li>
+Optional: Docker packaging and a short demo recording.</li>
+</ol>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>

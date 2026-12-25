@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple guide | BrowserPool</title>
+<meta name="description" content="Simple guide for BrowserPool, a predictive autoscaler.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<meta property="og:title" content="BrowserPool: a predictive autoscaler for cloud browsers">
+<meta property="og:description" content="Keep enough browsers ready. Stop paying for the rest.">
+<meta property="og:image" content="https://browserpool.sharmajai.com/images/share.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browserpool.sharmajai.com/docs/simple-guide.html">
+<link rel="canonical" href="https://browserpool.sharmajai.com/docs/simple-guide.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=62d4a7ba">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar"><div class="wrap"><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<nav aria-label="Main"><a href="../index.html#how">How it works</a><a href="../index.html#results">Results</a><a href="../index.html#try">Try it</a><a href="../index.html#hard">Challenges</a><a href="../index.html#days">Timeline</a><a href="../index.html#ask">Questions</a><a href="../docs/index.html" aria-current="page">Docs</a></nav>
+<a class="button" href="https://github.com/jai0812/browserpool">Code</a></div></div>
+<div class="wrap docs"><div class="side">
+<nav aria-label="Documents"><div><h3>Reports</h3><ul><li><a href="simple-guide.html" aria-current=page>Simple guide</a></li><li><a href="technical-report.html">Technical report</a></li><li><a href="complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="architecture.html">Architecture</a></li><li><a href="decisions.html">Design decisions</a></li><li><a href="production-readiness.html">Production readiness</a></li><li><a href="data-card.html">Data card</a></li><li><a href="model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="experiments.html">Experiments</a></li><li><a href="final-test-plan.html">Final test plan</a></li><li><a href="test-plan.html">Test plan</a></li><li><a href="progress.html">Progress report</a></li><li><a href="development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="results-final-test.html">Final test</a></li><li><a href="results-sensitivity.html">Changed assumptions</a></li><li><a href="results-forecasts.html">Forecast models</a></li><li><a href="results-baselines.html">Ordinary autoscalers</a></li><li><a href="results-validation.html">Validation</a></li><li><a href="results-stress.html">Stress tests</a></li><li><a href="results-development.html">Development runs</a></li><li><a href="results-rehearsal.html">Final test rehearsal</a></li><li><a href="results-browser-starts.html">Real browser starts</a></li></ul></div></nav></div>
+<main id="main"><article><h1 id="browserpool-a-simple-guide">
+BrowserPool: a simple guide</h1><details><summary>On this page</summary><ul class=toc><li><a href="#what-problem-does-this-solve">What problem does this solve?</a></li><li><a href="#what-was-built">What was built?</a></li><li><a href="#what-does-it-look-like-in-action">What does it look like in action?</a></li><li><a href="#what-did-we-find">What did we find?</a></li><li><a href="#guessing-ahead-helped-with-rushes">Guessing ahead helped with rushes</a></li><li><a href="#on-most-other-demand-it-made-little-difference">On most other demand it made little difference</a></li><li><a href="#does-it-still-work-if-the-assumptions-change">Does it still work if the assumptions change?</a></li><li><a href="#how-do-we-know-the-result-is-fair">How do we know the result is fair?</a></li><li><a href="#what-if-the-guess-is-wrong">What if the guess is wrong?</a></li><li><a href="#what-about-real-browsers">What about real browsers?</a></li><li><a href="#how-was-it-done-day-by-day">How was it done, day by day?</a></li><li><a href="#what-this-does-not-prove">What this does not prove</a></li><li><a href="#words-used-in-this-guide">Words used in this guide</a></li></ul></details><p class="download"><a href="../reports/1-simple-guide.docx" download>Download for Word</a></p>
+<p>
+Can a computer guess when people will need a web browser, and save money by being ready?</p>
+<p>
+Jai Sharma, 25 December 2026. For readers with no technical background.</p>
+<blockquote>
+<p>
+<strong>The short answer:</strong> sometimes. When demand came in sudden rushes, guessing ahead cut the waste by more than a third. When demand was smooth, it made almost no difference. All of this was tested in a computer simulation, not with real customers.</p>
+</blockquote>
+<h1 id="what-problem-does-this-solve">
+What problem does this solve?</h1>
+<p>
+Many online tools quietly use a web browser running on a computer far away. For example, a tool might open a website, fill in a form or take a picture of a page for you.</p>
+<p>
+Each person gets a fresh browser, and it is thrown away afterwards. This keeps one person's information away from the next.</p>
+<p>
+Starting a fresh browser takes time. In this project it usually takes 2 seconds, but now and then 8 seconds or more. That is a long wait for a computer. The fix is to have a few browsers started and waiting.</p>
+<p>
+<strong>Think of a taxi rank.</strong> If too few taxis are waiting, people queue. If too many are waiting, drivers are paid to sit still. The hard part is knowing how many you need a minute from now.</p>
+<p>
+<img src="../images/problem.png" alt="Too few ready browsers means waiting, and too many means waste." loading="lazy" /></p>
+<h1 id="what-was-built">
+What was built?</h1>
+<p>
+BrowserPool is a computer program that plays out this situation again and again, like a flight simulator for browser pools. It has four parts:</p>
+<ul>
+<li>
+<strong>A demand maker.</strong> It invents realistic patterns of people arriving: busy afternoons, sudden rushes, jobs that start at 9 o'clock.</li>
+<li>
+<strong>A simulator.</strong> It plays out every arrival, start-up, wait and failure, and adds up the cost.</li>
+<li>
+<strong>Ordinary rules.</strong> These choose how many browsers to keep ready by looking at what just happened, or by following a timetable.</li>
+<li>
+<strong>Smart rules.</strong> These use machine learning, which means learning patterns from past days, to guess what is about to happen.</li>
+</ul>
+<p>
+Then every rule faces exactly the same crowd, and we compare them.</p>
+<p>
+<img src="../images/demand.png" alt="Six of the invented patterns. Some are smooth, and others have sharp rushes." loading="lazy" /></p>
+<h1 id="what-does-it-look-like-in-action">
+What does it look like in action?</h1>
+<p>
+The picture below shows one sudden rush. The top part shows people arriving. The bottom part shows how many browsers are ready.</p>
+<p>
+The ordinary rule (blue) reacts late and then keeps far too many browsers after the rush is over. The smart rule (orange) adds browsers during the rush and stops sooner. The blue hump is wasted money.</p>
+<p>
+<img src="../images/surge.png" alt="One rush, handled by an ordinary rule and a smart rule." loading="lazy" /></p>
+<h1 id="what-did-we-find">
+What did we find?</h1>
+<h2 id="guessing-ahead-helped-with-rushes">
+Guessing ahead helped with rushes</h2>
+<p>
+Most of the bill pays for browsers that people are really using. No rule can avoid that. So we look at the <strong>avoidable cost</strong>: the extra money spent to be ready in time.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Kind of demand</th>
+<th>
+Avoidable cost saved</th>
+<th>
+Whole bill saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Sudden rushes</td>
+<td>
+36.6%</td>
+<td>
+6.3%</td>
+</tr>
+<tr>
+<td>
+Several effects mixed together</td>
+<td>
+13.8%</td>
+<td>
+2.3%</td>
+</tr>
+<tr>
+<td>
+Jobs that start at set times</td>
+<td>
+10.1%</td>
+<td>
+1.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+<strong>In plain money:</strong> if the whole bill for sudden rushes were $100, the smart rule would bring it down to about $94.</p>
+<p>
+The goal was to save 15% of the avoidable cost. It was reached on sudden rushes, but not on the other two.</p>
+<h2 id="on-most-other-demand-it-made-little-difference">
+On most other demand it made little difference</h2>
+<p>
+Seven other patterns came out practically the same. One cost slightly more, two gave mixed answers, and in one there were simply too many people for any rule to cope. When people arrive smoothly, a simple rule already does nearly as well as possible.</p>
+<p>
+<img src="../images/final_changes.png" alt="Each dot is one kind of demand. Dots further left mean bigger savings." loading="lazy" /></p>
+<p>
+This matters. It tells a company when machine learning is worth the trouble, and when it is not.</p>
+<h1 id="does-it-still-work-if-the-assumptions-change">
+Does it still work if the assumptions change?</h1>
+<p>
+We changed one thing at a time, such as prices, start-up time or the number of people, and tuned every rule again.</p>
+<p>
+<img src="../images/sensitivity.png" alt="Dots left of zero mean the smart rule was cheaper at the same service. Long lines mean less certainty." loading="lazy" /></p>
+<ul>
+<li>
+<strong>Set-time jobs and mixed demand:</strong> the saving held in 9 and 10 of 11 changes.</li>
+<li>
+<strong>Sudden rushes:</strong> less certain. The smart rule was cheaper in all 11 changes, but only 3 passed our stricter test, where both rules must serve people equally well. In one of the four simulated crowds, the rushes were nearly too big for the pool.</li>
+<li>
+<strong>Smooth demand:</strong> guessing ahead sometimes cost more.</li>
+<li>
+<strong>Prices</strong> hardly changed the percentages.</li>
+</ul>
+<p>
+<strong>The lesson:</strong> the rules must be adjusted again when conditions change. With old settings and far fewer people, the smart rule missed its service target.</p>
+<h1 id="how-do-we-know-the-result-is-fair">
+How do we know the result is fair?</h1>
+<ul>
+<li>
+<strong>Same crowd for everyone.</strong> Every rule faced identical arrivals.</li>
+<li>
+<strong>No peeking.</strong> The smart rules never saw the future. This was tested by scrambling the future and checking that nothing changed.</li>
+<li>
+<strong>A sealed exam.</strong> Part of the data was locked away. The plan was written first, then the data was opened once, like a sealed exam paper.</li>
+<li>
+<strong>Failures count.</strong> If someone gave up waiting, it counted against the rule.</li>
+<li>
+<strong>Double checking.</strong> Separate code worked out the final numbers again and agreed.</li>
+</ul>
+<p>
+<img src="../images/method.png" alt="The steps, in order. Nothing could be changed after the locked data was opened." loading="lazy" /></p>
+<h1 id="what-if-the-guess-is-wrong">
+What if the guess is wrong?</h1>
+<p>
+A safety guard watches the smart rule. If its guesses are missing, too old or worse than a simple average, an ordinary rule takes over.</p>
+<p>
+In one test, a smart rule could not keep up with a jump in demand. Without the guard, only 86.4% of people would have been served within one second. With it, 99.6% were.</p>
+<p>
+<img src="../images/guard.png" alt="The guard kept service above the target." loading="lazy" /></p>
+<h1 id="what-about-real-browsers">
+What about real browsers?</h1>
+<p>
+We also timed real Chrome browsers on one laptop. A fresh one was ready in about a third of a second. One that was already running took only 0.04 seconds.</p>
+<p>
+That is faster than the 2 seconds used in the simulation, because a cloud service may also have to start a whole machine. <strong>The lesson:</strong> measure your own waiting time first. If starting is already fast, you may not need spare browsers.</p>
+<h1 id="how-was-it-done-day-by-day">
+How was it done, day by day?</h1>
+<p>
+<img src="../images/timeline.png" alt="The work, taken from the project's log." loading="lazy" /></p>
+<h1 id="what-this-does-not-prove">
+What this does not prove</h1>
+<ul>
+<li>
+<strong>It is a simulation.</strong> Real customers may behave differently.</li>
+<li>
+<strong>The prices are assumptions.</strong> They are not any company's real prices.</li>
+<li>
+<strong>Rushes can be too big.</strong> On the sudden-rush pattern, neither rule quite reached the target of serving 99% of people within one second. Both came close, at about 98.5%.</li>
+</ul>
+<h1 id="words-used-in-this-guide">
+Words used in this guide</h1>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>
+Word</th>
+<th>
+Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Browser</td>
+<td>
+The program used to view websites, such as Chrome or Safari</td>
+</tr>
+<tr>
+<td>
+Browser pool</td>
+<td>
+A group of browsers that are started and waiting</td>
+</tr>
+<tr>
+<td>
+Autoscaler</td>
+<td>
+The rule that decides how many to keep waiting</td>
+</tr>
+<tr>
+<td>
+Forecast</td>
+<td>
+A guess about the near future, based on the past</td>
+</tr>
+<tr>
+<td>
+Machine learning</td>
+<td>
+A computer finding patterns in past data</td>
+</tr>
+<tr>
+<td>
+Simulation</td>
+<td>
+Playing out a situation on a computer</td>
+</tr>
+<tr>
+<td>
+Avoidable cost</td>
+<td>
+The extra money spent to have browsers ready in time</td>
+</tr>
+</tbody>
+</table></div>
+<p>
+<strong>Want more?</strong> The second report explains the engineering and statistics. The third contains the complete record.</p>
+</article></main></div>
+<footer class="deep"><div class="wrap"><div class="foot">
+<div><a class="brand" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#a9d5d8" d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0z"/><path fill="#ff8146" d="M9 9h7v7H9z"/></svg>BrowserPool</a>
+<p class="soft" style="margin-top:14px">An independent research project by <a href="https://sharmajai.com">Jai Sharma</a>.</p>
+<p><a href="https://github.com/jai0812/browserpool">Source code</a><br><a href="https://github.com/jai0812/browserpool/blob/main/LICENSE">MIT license</a><br><a href="../docs/index.html">All documentation</a></p></div>
+<div><h3>Reports</h3><ul><li><a href="../docs/simple-guide.html">Simple guide</a></li><li><a href="../docs/technical-report.html">Technical report</a></li><li><a href="../docs/complete-documentation.html">Complete documentation</a></li></ul></div><div><h3>Design</h3><ul><li><a href="../docs/architecture.html">Architecture</a></li><li><a href="../docs/decisions.html">Design decisions</a></li><li><a href="../docs/production-readiness.html">Production readiness</a></li><li><a href="../docs/data-card.html">Data card</a></li><li><a href="../docs/model-card.html">Model card</a></li></ul></div><div><h3>Evidence</h3><ul><li><a href="../docs/experiments.html">Experiments</a></li><li><a href="../docs/final-test-plan.html">Final test plan</a></li><li><a href="../docs/test-plan.html">Test plan</a></li><li><a href="../docs/progress.html">Progress report</a></li><li><a href="../docs/development-log.html">Development log</a></li></ul></div><div><h3>Result tables</h3><ul><li><a href="../docs/results-final-test.html">Final test</a></li><li><a href="../docs/results-sensitivity.html">Changed assumptions</a></li><li><a href="../docs/results-forecasts.html">Forecast models</a></li><li><a href="../docs/results-baselines.html">Ordinary autoscalers</a></li><li><a href="../docs/results-validation.html">Validation</a></li><li><a href="../docs/results-stress.html">Stress tests</a></li><li><a href="../docs/results-development.html">Development runs</a></li><li><a href="../docs/results-rehearsal.html">Final test rehearsal</a></li><li><a href="../docs/results-browser-starts.html">Real browser starts</a></li></ul></div></div>
+<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test. Not affiliated with or endorsed by any browser provider. This site collects nothing and loads nothing from other sites.</p>
+</div></footer>
+</body>
+</html>
