@@ -8,7 +8,7 @@ BrowserPool is a machine learning infrastructure project that tests this in simu
 
 **Website:** [browserpool.sharmajai.com](https://browserpool.sharmajai.com) shows the autoscaler at work, the results and all documentation.
 
-Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the direction and approved the plan, tools and final test.
+Built by Jai Sharma with the help of AI tools (LLMs).
 
 This is an independent project. It is not affiliated with or endorsed by any browser provider, and all prices and demand are assumptions.
 

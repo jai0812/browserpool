@@ -301,9 +301,8 @@ def footer(up: str) -> str:
 <a href="{REPO}/blob/main/LICENSE">MIT license</a><br>\
 <a href="{up}docs/index.html">All documentation</a></p></div>
 {shelves(up + "docs/")}</div>
-<p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the \
-direction and approved the plan, tools and final test. Not affiliated with or endorsed by any \
-browser provider. This site collects nothing and loads nothing from other sites.</p>
+<p class="legal soft">Built by Jai Sharma with the help of AI tools (LLMs). \
+An independent project, not affiliated with any browser provider.</p>
 </div></footer>"""
 
 
