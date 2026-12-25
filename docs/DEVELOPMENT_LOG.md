@@ -92,7 +92,7 @@ Newest entry first. Entries record work that happened, including problems.
 
 ## 2026-12-21: First publication to GitHub
 - **Goal:** Put the project and its documentation on GitHub.
-- **Permission:** Jai asked Claude Code to create the repository and push it on Jai's behalf. This covers this publication only; the publishing rule still applies to later ones.
+- **Permission:** Jai asked an AI coding assistant to create the repository and push it on Jai's behalf. This covers this publication only; the publishing rule still applies to later ones.
 - **Changed:** Expanded the README and added a [progress report](PROGRESS.md).
 - **Checks:** Scanned for secrets, email addresses and local paths; none were found.
 - **Still open:** Project license and wording about AI assistance.
@@ -148,7 +148,7 @@ Newest entry first. Entries record work that happened, including problems.
 
 ## 2026-12-21: Phase 0 setup
 - **Goal:** Agree the working rules, skills and dependencies before writing code.
-- **Changed:** Preserved the spec; wrote AGENTS.md, CLAUDE.md, ten project skills, the Phase 0–1 plan and five proposed decisions. Files were drafted by Claude Code for Jai's review.
+- **Changed:** Preserved the spec; wrote rules and ten task guides for AI coding tools, the Phase 0–1 plan and five proposed decisions. Files were drafted by an AI coding assistant for Jai's review.
 - **Checks run:** Machine and tool inspection; word-level comparison of the two source documents; dependency resolution without installation; review of plugin and skill source text; short calculations of boot-time and stock-out probabilities.
 - **Tests:** None. There is no project code yet.
 - **Problems found:** The spec's quantile grid may be too low for its SLO at low traffic; the full experiment is about 1.28 billion simulated requests; Docker is missing.
