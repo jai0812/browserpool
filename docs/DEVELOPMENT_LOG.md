@@ -2,6 +2,12 @@
 
 Newest entry first. Entries record work that happened, including problems.
 
+## 2026-12-25: Code download and who the project is for
+- **Goal:** Let anyone get the code without GitHub knowledge, and explain in plain words who would benefit.
+- **Decisions by Jai:** Describe the project as machine learning infrastructure, and publish the change when its checks pass.
+- **Changed:** Added a ZIP download and a "Who it's for" section to the website. The ZIP comes from the public repository, so it always matches the published code. Shortened one website heading.
+- **Research results:** Unchanged. The example savings apply the final test's percentages to a $1 million bill and are not a forecast for any company.
+
 ## 2026-12-25: A full project website and a public code copy
 - **Goal:** Show the autoscaler visually, with the results, timeline, challenges, system design and all documents in one place.
 - **Decisions by Jai:** Approved publishing when checks pass, a public repository with the code, the address browserpool.sharmajai.com, a plain statement about AI assistance, and the Archivo font (SIL Open Font License).

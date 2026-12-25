@@ -2,7 +2,7 @@
 
 **Can demand forecasts keep enough cloud browsers ready while wasting less money than ordinary autoscaling?**
 
-BrowserPool is a research project that tests this in simulation. It includes a demand generator, a browser-pool simulator, conventional and predictive scaling policies, forecasting models, and a reproducible way to compare them.
+BrowserPool is a machine learning infrastructure project that tests this in simulation. It includes a demand generator, a browser-pool simulator, conventional and predictive scaling policies, forecasting models, and a reproducible way to compare them.
 
 > **Status (25 December 2026):** the research, local API, dashboard and website are built. Results are simulated, except the browser start-up times in section 5.
 
@@ -191,6 +191,8 @@ More detail: [architecture](docs/ARCHITECTURE.md) and [data card](docs/DATA_CARD
 
 ## Quick start
 You need [uv](https://docs.astral.sh/uv/) and Make. The project was developed on macOS with Apple Silicon and Python 3.12, and has not been tested on other systems. On a Mac, LightGBM also needs `libomp` (`brew install libomp`).
+
+Get the code by cloning this repository, or [download it as a ZIP](https://github.com/jai0812/browserpool/archive/refs/heads/main.zip) and unpack it. No GitHub account is needed.
 
 From the project folder, install the exact locked packages:
 

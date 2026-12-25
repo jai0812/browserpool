@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BrowserPool: a predictive autoscaler for cloud browsers</title>
-<meta name="description" content="BrowserPool forecasts demand to keep enough cloud browsers ready without paying for idle ones. See it handle a surge, explore the results and read how it was tested.">
+<meta name="description" content="An ML infrastructure project that forecasts demand to keep enough cloud browsers ready without paying for idle ones. See it handle a surge, explore the results and read how it was tested.">
 {{head}}
 </head>
 <body>
@@ -15,7 +15,7 @@
     <div class="pitch">
       <h1><span>Keep enough browsers ready.</span> <span>Stop paying for the rest.</span></h1>
       <div>
-        <p>BrowserPool is a predictive autoscaler for pools of single-use cloud browsers. In a locked test on simulated surges, it cut avoidable cost by {{w04.tuned}} against the best ordinary autoscaler.</p>
+        <p>BrowserPool is a machine learning infrastructure project: a predictive autoscaler for pools of single-use cloud browsers. In a locked test on simulated surges, it cut avoidable cost by {{w04.tuned}} against the best ordinary autoscaler.</p>
         <div class="actions"><a class="button full" href="#try">Try to beat it</a><a class="button" href="{{repo}}">View the code</a></div>
       </div>
     </div>
@@ -54,6 +54,24 @@
     <div><h3>Too few spares, and customers wait</h3><p>With none, only 4% to 13% of simulated requests were served within 1 second. The target is 99%.</p></div>
     <div><h3>Too many, and you pay for silence</h3><p>On surges, holding enough fixed spares for the target added {{fixedtimes}} times as much avoidable cost as BrowserPool did.</p></div>
   </div>
+</section>
+
+<section aria-labelledby="who">
+  <h2 id="who">Who it's for</h2>
+  <p class="intro">Any service that keeps slow-starting, single-use machines ready for customers has this problem. Forecasting is worth trying when all three of these are true:</p>
+  <ol class="steps three">
+    <li><h3>Starts are slow</h3><p>A new browser often takes longer than your customers will wait.</p></li>
+    <li><h3>Demand jumps</h3><p>It surges, or arrives in scheduled batches. Smooth demand doesn't need a forecast.</p></li>
+    <li><h3>Idle time is expensive</h3><p>Spare browsers are a large enough part of your bill to notice.</p></li>
+  </ol>
+  <div class="scroll"><table class="fits"><thead><tr><th scope="col">If you are</th><th scope="col">How well it fits</th><th scope="col">Why</th></tr></thead><tbody>
+    <tr><th scope="row">A cloud browser provider, including for AI agents</th><td>Strongest</td><td>Spares are a direct cost, and customers notice slow starts.</td></tr>
+    <tr><th scope="row">Running code sandboxes or temporary test machines</th><td>Good, not tested yet</td><td>The same problem: slow to start, used once, then destroyed.</td></tr>
+    <tr><th scope="row">Scraping or testing at scale with your own browsers</th><td>Possible</td><td>Scheduled batches are one of the patterns where forecasting helped.</td></tr>
+    <tr><th scope="row">A team with small or steady demand</th><td>Poor</td><td>A simple autoscaler does just as well.</td></tr>
+    <tr><th scope="row">Renting browsers from a provider</th><td>None directly</td><td>Your provider already handles the spares.</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:26px"><strong>What it could be worth:</strong> on the three main demand patterns in the final test, the whole bill fell by {{w03.bill}} to {{w04.bill}}. On a $1 million yearly bill that would be about ${{save.low}} to ${{save.high}}, if the simulated results held in real use. That has not been tested.</p>
 </section>
 
 <section aria-labelledby="how">
@@ -207,11 +225,10 @@
 </section>
 
 <section aria-labelledby="run">
-  <h2 id="run">Run it yourself</h2>
+  <h2 id="run">Get the code</h2>
   <div class="split" style="margin-top:24px">
-    <div><p>The code is open under the MIT license. The small run works offline and takes a few seconds after setup. It needs <a href="https://docs.astral.sh/uv/">uv</a> and Make, and has been tested only on a Mac with Apple Silicon.</p><p>To try your own demand, copy a file in <a href="{{repo}}/tree/main/configs/scenarios">configs/scenarios</a> and change its rates, start-up times and prices.</p></div>
-    <pre><code>git clone {{repo}}.git
-cd browserpool
+    <div><p>It is free to use, change and share under the MIT license. No GitHub account is needed.</p><div class="actions" style="margin-bottom:22px"><a class="button solid" href="{{zip}}">Download the code (ZIP)</a><a class="button" href="{{repo}}">View on GitHub</a></div><p>The small run works offline and takes a few seconds after setup. It needs <a href="https://docs.astral.sh/uv/">uv</a> and Make, and has been tested only on a Mac with Apple Silicon.</p><p>To try your own demand, copy a file in <a href="{{repo}}/tree/main/configs/scenarios">configs/scenarios</a> and change its rates, start-up times and prices.</p></div>
+    <pre style="align-self:start"><code># in a terminal, inside the unzipped folder
 brew install libomp   # Mac only
 make setup            # install locked packages
 make smoke            # run everything, small

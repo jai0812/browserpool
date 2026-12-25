@@ -18,6 +18,7 @@ SITE = ROOT / "website"
 OUTPUT = SITE / "public"
 ADDRESS = "browserpool.sharmajai.com"
 REPO = "https://github.com/jai0812/browserpool"
+ZIP = f"{REPO}/archive/refs/heads/main.zip"
 REPORT_FILES = ("1-simple-guide", "2-technical-report", "3-complete-documentation")
 # Published documents: page name, title and source, by group.
 LIBRARY = {
@@ -261,6 +262,7 @@ style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-
 
 def bar(up: str, docs: bool = False) -> str:
     links = (
+        ("Who it's for", "who"),
         ("How it works", "how"),
         ("Results", "results"),
         ("Try it", "try"),
@@ -295,7 +297,8 @@ def footer(up: str) -> str:
 <div><a class="brand" href="{up or "./"}">{ICON}BrowserPool</a>
 <p class="soft" style="margin-top:14px">An independent research project by \
 <a href="https://sharmajai.com">Jai Sharma</a>.</p>
-<p><a href="{REPO}">Source code</a><br><a href="{REPO}/blob/main/LICENSE">MIT license</a><br>\
+<p><a href="{REPO}">Source code</a><br><a href="{ZIP}">Download the code (ZIP)</a><br>\
+<a href="{REPO}/blob/main/LICENSE">MIT license</a><br>\
 <a href="{up}docs/index.html">All documentation</a></p></div>
 {shelves(up + "docs/")}</div>
 <p class="legal soft">Built by Jai Sharma with AI coding assistance (Claude Code). Jai set the \
@@ -385,6 +388,7 @@ def main() -> None:
         "bar": bar(""),
         "footer": footer(""),
         "repo": REPO,
+        "zip": ZIP,
         "version": version,
         "tests": str(max(tests.values())),
         "decisions": str((ROOT / "docs" / "DECISIONS.md").read_text().count("\n## ADR-")),
@@ -397,6 +401,10 @@ def main() -> None:
             number = value[0] if isinstance(value, list) else value
             assert isinstance(number, float)  # noqa: S101
             fields[f"{str(row['id'])[:3]}.{key}"] = f"{abs(number):.1f}%"
+    for name, scenario in (("low", "w03-scheduled-batches"), ("high", "w04-random-pulses")):
+        saved = next(row["bill"] for row in results if row["id"] == scenario)
+        assert isinstance(saved, float)  # noqa: S101
+        fields[f"save.{name}"] = f"{round(abs(saved) * 10) * 1000:,}"
     html = (SITE / "index.html").read_text().replace("/*DATA*/", text)
     html = re.sub(r"\{\{([a-z0-9:.]+)\}\}", lambda m: fields[m[1]], html)
 
