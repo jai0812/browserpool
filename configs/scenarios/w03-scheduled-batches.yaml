@@ -1,0 +1,9 @@
+scenario_id: w03-scheduled-batches
+description: Weekday jobs that submit many requests at known local times.
+trace:
+  arrivals:
+    base_rate_per_s: 0.1
+    daily_amplitude: 0.4
+    batches:
+      - {hour: 9, minute: 0, size: 60, spread_s: 20}
+      - {hour: 17, minute: 30, size: 40, spread_s: 10}

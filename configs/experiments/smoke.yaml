@@ -1,0 +1,19 @@
+# A tiny end-to-end check for `make smoke`. Its numbers mean nothing.
+comparison_id: smoke
+splits: ../splits.yaml
+forecast_settings: ../forecast-settings.yaml
+scenarios:
+  - ../scenarios/w02-seasonal.yaml
+  - ../scenarios/w14-combined.yaml
+tune: {seeds: [11], days: [28, 28.1]}
+evaluate: {seeds: [17], days: [28, 28.1]}
+candidates_per_policy: 2
+grids:
+  - {kind: cold}
+  - {kind: fixed, target: [4, 12]}
+  - {kind: reactive, low_ready: 0.5, grow: 2.0, calm_s: [60, 300]}
+  - {kind: target_tracking, half_life_s: 300, safety: [2, 4]}
+  - {kind: scheduled, quantile: [0.8, 1.0], buffer: 1}
+  - {kind: predictive_point, model: seasonal_naive, safety: [1, 2]}
+  - {kind: predictive_quantile, model: poisson_linear, level: [0.8, 0.95]}
+  - {kind: true_rate, safety: [1, 2]}

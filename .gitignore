@@ -1,0 +1,25 @@
+# Environments and caches
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+
+# Generated results
+artifacts/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+.DS_Store
+
+# Built website; `make website` recreates it
+website/public/

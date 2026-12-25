@@ -1,0 +1,90 @@
+[project]
+name = "browserpool"
+version = "0.0.1"
+description = "Predictive autoscaling research for pools of single-use cloud browsers"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = "==3.12.*"
+dependencies = [
+    "lightgbm==4.7.0",
+    "fastapi==0.165.2",
+    "uvicorn==0.56.0",
+    "prometheus-client==0.26.0",
+    "playwright==1.65.3",
+    "numpy==2.5.5",
+    "pyarrow==26.0.1",
+    "pydantic==2.14.4",
+    "pyyaml==6.0.4",
+    "scikit-learn==1.9.1",
+    "typer==0.29.3",
+]
+
+[project.scripts]
+browserpool = "browserpool.cli:app"
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "hypothesis==6.170.33",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+    "types-pyyaml==6.0.12.20261206",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+# Ignore very recent releases so new packages have time to be vetted.
+exclude-newer = "2026-12-08T00:00:00Z"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Ruff also formats code in Markdown; the preserved spec must never change.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PT", "RUF", "NPY", "S", "DTZ", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"scripts/**" = ["T201"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "scripts"]
+warn_unreachable = true
+mypy_path = ["src", "tests"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["pyarrow.*", "lightgbm.*", "sklearn.*", "scipy.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests", "."]
+addopts = "--strict-markers --strict-config"
+filterwarnings = [
+    "error",
+    # Starlette's test client prefers httpx2, which is not an approved dependency.
+    "ignore:Using .httpx. with .starlette.testclient. is deprecated",
+]
+markers = ["stress: long-running checks that gates run separately"]
+
+[tool.coverage.run]
+branch = true
+source = ["browserpool"]
+
+[tool.coverage.report]
+fail_under = 75
+show_missing = true
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"

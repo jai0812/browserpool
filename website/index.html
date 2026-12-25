@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrowserPool: a predictive autoscaler for cloud browsers</title>
+<meta name="description" content="BrowserPool forecasts demand to keep enough cloud browsers ready without paying for idle ones. See it handle a surge, explore the results and read how it was tested.">
+{{head}}
+</head>
+<body>
+{{bar}}
+<main id="main">
+<div class="deep hero">
+  <div class="wrap">
+    <div class="pitch">
+      <h1><span>Keep enough browsers ready.</span> <span>Stop paying for the rest.</span></h1>
+      <div>
+        <p>BrowserPool is a predictive autoscaler for pools of single-use cloud browsers. In a locked test on simulated surges, it cut avoidable cost by {{w04.tuned}} against the best ordinary autoscaler.</p>
+        <div class="actions"><a class="button full" href="#try">Try to beat it</a><a class="button" href="{{repo}}">View the code</a></div>
+      </div>
+    </div>
+    <div class="poolhead">
+      <div class="row"><label for="scene">Watch both handle</label>
+        <select id="scene"><option value="w04-random-pulses">a sudden surge</option><option value="w02-seasonal">an ordinary half hour</option></select></div>
+      <div class="legend" style="margin:0"><span><i class="key" style="--c:var(--foam)"></i>In use</span><span><i class="key" style="--c:var(--convlit)"></i><i class="key" style="--c:var(--predlit);margin-left:-4px"></i>Spare, costing money</span><span><i class="key" style="border:2px solid var(--deepink)"></i>Starting</span></div>
+    </div>
+    <p id="story"></p>
+    <div class="demand"><div><strong>People arriving</strong><br><span class="soft small">every 15 s, same for both</span></div><canvas id="demand" height="64" role="img" aria-label="Bars showing how many people arrive every 15 seconds"></canvas></div>
+    <div class="lane" style="--c:var(--convlit)">
+      <div class="side1"><h3>Ordinary autoscaler</h3><div class="spare" id="spare-c">0</div><div class="soft small unit">spare right now</div>
+        <dl><dt>Waited over 1 s</dt><dd id="late-c">0</dd><dt>Idle browser-minutes</dt><dd id="idle-c">0</dd></dl></div>
+      <canvas id="pool-c" role="img" aria-label="The ordinary autoscaler's browsers, one tile each"></canvas>
+    </div>
+    <div class="rope" aria-hidden="true"></div>
+    <div class="lane" style="--c:var(--predlit)">
+      <div class="side1"><h3>BrowserPool</h3><div class="spare" id="spare-p">0</div><div class="soft small unit">spare right now</div>
+        <dl><dt>Waited over 1 s</dt><dd id="late-p">0</dd><dt>Idle browser-minutes</dt><dd id="idle-p">0</dd></dl></div>
+      <canvas id="pool-p" role="img" aria-label="BrowserPool's browsers, one tile each"></canvas>
+    </div>
+    <div class="controls">
+      <div class="row"><button class="button" id="play" type="button">Pause</button><span class="soft" id="clock"></span></div>
+      <input type="range" id="seek" min="0" max="99" value="0" aria-label="Move through the 25 minutes">
+    </div>
+    <p class="soft small" style="margin:14px 0 0;max-width:none">A recorded replay of the real simulator, sped up. The surge is the first in a week of development data, not the best-looking one. Demand is invented and prices are assumed throughout this site, unless it says "measured".</p>
+  </div>
+</div>
+
+<div class="wrap">
+<section aria-labelledby="solves">
+  <h2 id="solves">The problem it solves</h2>
+  <p class="intro">AI agents, scrapers and testing tools need a real web browser in the cloud. For privacy, each session gets a new one that is destroyed afterwards. Starting one takes seconds, so companies keep spares running and pay for them while they wait.</p>
+  <div class="panel"><div id="waits"></div></div>
+  <div class="split" style="margin-top:34px">
+    <div><h3>Too few spares, and customers wait</h3><p>With none, only 4% to 13% of simulated requests were served within 1 second. The target is 99%.</p></div>
+    <div><h3>Too many, and you pay for silence</h3><p>On surges, holding enough fixed spares for the target added {{fixedtimes}} times as much avoidable cost as BrowserPool did.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="how">
+  <h2 id="how">How the autoscaler works</h2>
+  <p class="intro">Every 15 seconds it makes one decision: how many spare browsers will be needed before the next decision can take effect?</p>
+  <ol class="steps">
+    <li><h3>Look</h3><p>Count recent arrivals, browsers in each state, and how long starts are taking.</p></li>
+    <li><h3>Forecast</h3><p>Predict arrivals for the next 15 to 120 seconds from 31 signals, using past data only.</p></li>
+    <li><h3>Plan</h3><p>Cover the expected demand plus a safety reserve. Start what is missing and retire what stayed idle.</p></li>
+    <li><h3>Double-check</h3><p>If the forecast is late, broken or worse than a simple average, a conventional autoscaler takes over.</p></li>
+  </ol>
+  <figure class="panel"><h3>System design</h3>{{diagram:system}}<figcaption>The boundary matters most: the autoscaler sees only what a real operator could see. Future demand and session lengths stay hidden inside the engine.</figcaption></figure>
+  <div class="split" style="margin-top:28px">
+    <figure class="panel"><h3>One browser, one customer</h3>{{diagram:lifecycle}}<figcaption>A used browser is never handed to someone else. This rule is checked after every simulated event.</figcaption></figure>
+    <figure class="panel"><h3>When the forecast fails</h3>{{diagram:guard}}<figcaption>In a stress test with a model that could not follow a jump in demand, this guard kept 99.6% of requests within 1 second. Without it, 86.4%.</figcaption></figure>
+  </div>
+</section>
+
+<section aria-labelledby="results">
+  <h2 id="results">Results</h2>
+  <p class="intro">Avoidable cost is what you pay above keeping no spares at all. It is the only part an autoscaler can change, because the sessions themselves must be paid for.</p>
+  <div class="claims">
+    <div><b>−{{w04.tuned}}</b><h3>Sudden surges</h3><p class="soft">{{w04.bill}} off the whole bill. The 15% goal was met. Both autoscalers served about 98.5% in time, just under the 99% target.</p></div>
+    <div><b>−{{w14.tuned}}</b><h3>Mixed demand</h3><p class="soft">{{w14.bill}} off the whole bill. The goal was missed. Service ended at 98.97%.</p></div>
+    <div><b>−{{w03.tuned}}</b><h3>Scheduled batches</h3><p class="soft">{{w03.bill}} off the whole bill. The goal was missed. Service met the target.</p></div>
+  </div>
+  <p>On smooth demand it made almost no difference, and on quiet nights it cost slightly more. Choose a pattern to see its numbers.</p>
+  <div class="panel">
+    <div class="row"><label for="view">Compare</label><select id="view"><option value="tuned">as each autoscaler was tuned</option><option value="equal">at equal service</option></select></div>
+    <div class="legend"><span><i class="key" style="background:var(--pred)"></i>Forecasting cheaper by over 2%</span><span><i class="key" style="background:var(--same)"></i>Within 2%</span><span><i class="key" style="background:var(--conv)"></i>Ordinary cheaper by over 2%</span></div>
+    <div id="finalchart"></div>
+    <p class="soft small" style="margin:8px 0 0">Dashed line: the 15% goal. Bold: the three main claims. Lines through the dots are confidence intervals. Demand above capacity is only in the table, because no autoscaler could reach the target.</p>
+    <div id="detail" aria-live="polite"></div>
+    <details><summary>Show as a table</summary><div class="scroll"><table id="finaltable"></table></div></details>
+  </div>
+  <figure class="panel" style="margin-top:28px"><h3>How each claim was earned</h3>{{diagram:method}}<figcaption>Every autoscaler faced identical requests and had the same number of settings to try. People who gave up waiting count as failures.</figcaption></figure>
+</section>
+
+<section aria-labelledby="try">
+  <h2 id="try">Try to beat it</h2>
+  <p class="intro">Pick one number of spare browsers for a whole week. Serve 99% of people within 1 second, for as little as you can.</p>
+  <div class="panel split">
+    <div>
+      <div class="row"><label for="week">Demand</label><select id="week"></select></div>
+      <p class="soft" id="weekstory" style="margin:10px 0 18px"></p>
+      <label for="spares"><strong>Spare browsers: <span id="count"></span></strong></label>
+      <div id="slots" aria-hidden="true"></div>
+      <input type="range" id="spares" min="0" max="40" value="10">
+    </div>
+    <div>
+      <table class="score"><thead><tr><th scope="col">Who decides</th><th scope="col">Within 1 s</th><th scope="col">Avoidable cost</th><th class="bar2"></th></tr></thead><tbody id="score"></tbody></table>
+      <p id="verdict" aria-live="polite"></p>
+      <p class="soft small">Each answer is a full replay of one simulated week, worked out beforehand.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="size">
+  <h2 id="size">Size your own pool</h2>
+  <p class="intro">This is the formula inside the autoscaler. Enter your own numbers to see how many spares it would hold at a steady moment.</p>
+  <div class="panel split">
+    <div>
+      <div class="field"><label for="rate">New sessions per minute</label><output id="rate-o"></output><input type="range" id="rate" min="1" max="300" value="60"></div>
+      <div class="field"><label for="boot">A slow start (19 in 20 are faster)</label><output id="boot-o"></output><input type="range" id="boot" min="0.5" max="30" step="0.5" value="8"></div>
+      <div class="field"><label for="safety">Safety reserve</label><output id="safety-o"></output><input type="range" id="safety" min="0" max="4" step="0.5" value="2"></div>
+      <div class="field"><label for="price">Price of one browser-hour</label><output id="price-o"></output><input type="range" id="price" min="0.01" max="0.5" step="0.01" value="0.04"></div>
+    </div>
+    <div aria-live="polite"><div class="answer" id="answer"></div><h3>spare browsers</h3><p id="working" style="margin-top:14px"></p><p id="advice" class="soft"></p></div>
+  </div>
+</section>
+
+<section aria-labelledby="assume">
+  <h2 id="assume">What if the assumptions are wrong?</h2>
+  <p class="intro">One assumption was changed at a time and every autoscaler was tuned again. Savings on batches and mixed demand mostly held. On surges they are less certain than the final test suggests.</p>
+  <div class="panel">
+    <div class="row"><label for="sens">Demand</label><select id="sens"></select></div>
+    <div class="legend"><span><i class="key" style="background:var(--pred)"></i>Forecasting clearly cheaper</span><span><i class="key" style="background:var(--same)"></i>Within 2%, or too uncertain</span><span><i class="key" style="background:var(--conv)"></i>Ordinary clearly cheaper</span></div>
+    <div id="senschart"></div>
+    <p id="sensnote" style="margin:14px 0"></p>
+    <details><summary>Show as a table</summary><div class="scroll"><table id="senstable"></table></div></details>
+  </div>
+</section>
+
+<section aria-labelledby="hard">
+  <h2 id="hard">Challenges, and how they were solved</h2>
+  <p class="intro">Each of these could have led to a wrong or flattering answer. They stay on the record because finding them is part of the evidence.</p>
+  <ul class="problems">
+    <li><div><h3>A customer waited while a free browser sat on another machine</h3><p>After a machine failed, interrupted requests ignored idle browsers elsewhere. The usual 400 random tests passed. A search of thousands more found it.</p></div><div class="found"><b>48,000</b> random workloads now run at the end of every phase. It was 400.</div></li>
+    <li><h3>The competition was too weak</h3><p>Ordinary autoscalers first looked expensive because their settings were too narrow. Widening them changed the cheapest one in 8 of 13 scenarios and made BrowserPool's job harder.</p></li>
+    <li><h3>The safety guard cost more than it saved</h3><p>The first version was too cautious whenever it took over. It now keeps the same reserve as the autoscaler it replaces.</p></li>
+    <li><h3>An unfair advantage for forecasting</h3><p>The timetable autoscaler would have used data 17 days old in the final test, while forecasts retrained daily. It now learns from the latest 28 days.</p></li>
+    <li><h3>Tiny gaps were being called wins</h3><p>A rehearsal labelled differences of about 1% as savings. Anything within 2% is now called practically the same.</p></li>
+    <li><h3>Failures that could hide</h3><p>Leaving out people who gave up waiting would flatter slow autoscalers. Every autoscaler is now judged on the same requests.</p></li>
+    <li><h3>Real browsers disagreed with the assumption</h3><p>Chrome started in 0.31 seconds on a laptop, measured, against 2 seconds assumed for the cloud. So the first advice here is to measure your own start-up time.</p></li>
+  </ul>
+</section>
+
+<section aria-labelledby="days">
+  <h2 id="days">What was done each day</h2>
+  <p class="intro">Four working days in December 2026, taken from the project's log. Each phase had to pass every test before the next began. New work is added to the <a href="docs/development-log.html">development log</a>.</p>
+  <ol class="days">
+    <li><div><time datetime="2026-12-21">21 December</time><span class="soft">231 tests passing</span></div><div><h3>The simulator, the competition and the forecasts</h3><dl>
+      <dt>Built</dt><dd>14 demand patterns, an event-driven simulator with exact costs, five ordinary autoscalers and seven forecasting models.</dd>
+      <dt>Solved</dt><dd>A way to compare autoscalers fairly. Waiting times match queueing theory within sampling error.</dd>
+      <dt>Hard part</dt><dd>Trusting the simulator. Bugs were planted on purpose to prove that the checks catch them.</dd>
+      <dt>Learned</dt><dd>Machine learning forecasts better only where demand has sharp structure.</dd></dl></div></li>
+    <li><div><time datetime="2026-12-23">23 December</time><span class="soft">270 tests passing</span></div><div><h3>Forecasts start driving the pool</h3><dl>
+      <dt>Built</dt><dd>Two predictive autoscalers, daily retraining, a safe fallback and a guard against bad models.</dd>
+      <dt>Solved</dt><dd>Acting on a forecast without depending on it.</dd>
+      <dt>Hard part</dt><dd>The first guard was so cautious that it cost more than having none.</dd>
+      <dt>Learned</dt><dd>On four new seeds, avoidable cost fell by about 36% on surges and 13% on batches and mixed demand.</dd></dl></div></li>
+    <li><div><time datetime="2026-12-24">24 December</time><span class="soft">306 tests passing</span></div><div><h3>The locked final test, then the stress test</h3><dl>
+      <dt>Built</dt><dd>A written plan, a rehearsal, a one-time test on ten new seeds, a check of 11 changed assumptions, and three reports.</dd>
+      <dt>Solved</dt><dd>Whether the savings were real or luck. They held on data nothing had seen.</dd>
+      <dt>Hard part</dt><dd>Keeping the plan fixed. Unfair comparisons had to be found before the data was opened, not after.</dd>
+      <dt>Learned</dt><dd>The 15% goal was met on surges only. Settings must be tuned again when traffic changes.</dd></dl></div></li>
+    <li><div><time datetime="2026-12-25">25 December</time><span class="soft">{{tests}} tests passing</span></div><div><h3>Something people can run and see</h3><dl>
+      <dt>Built</dt><dd>A timing test with real Chrome, a local API, a live dashboard and this website.</dd>
+      <dt>Solved</dt><dd>Turning a set of experiments into something anyone can explore.</dd>
+      <dt>Hard part</dt><dd>The dashboard software no longer included its data connector, so every chart was empty at first.</dd>
+      <dt>Learned</dt><dd>If your browsers already start quickly, you may not need spares at all.</dd></dl></div></li>
+  </ol>
+  <figure><img class="shot" src="images/dashboard.png" width="1205" height="912" loading="lazy" alt="Grafana dashboard during a simulated surge: demand and forecast, browsers by state, waiting times and cost"><figcaption>The live dashboard during a simulated run, with 99.00% of requests ready within 1 second so far.</figcaption></figure>
+</section>
+
+<section aria-labelledby="ask">
+  <h2 id="ask">Questions a company would ask</h2>
+  <p class="intro">Short answers here. The <a href="docs/production-readiness.html">production readiness plan</a> has the detail.</p>
+  <div class="asks">
+    <details open><summary>Would this save us money?</summary><p>Possibly, if three things are true: your browsers start slowly, idle capacity is a real share of your bill, and demand surges or follows set times. If demand is smooth, tune a simple autoscaler instead.</p></details>
+    <details><summary>Has it run on real customer traffic?</summary><p>No. Demand and prices are simulated. The only real measurement is how fast Chrome starts on one laptop. The next step would be to replay your own logs in the simulator.</p></details>
+    <details><summary>What exactly are you comparing against?</summary><p>The "ordinary autoscaler" is the best of four, chosen separately for each demand pattern before the final test: a fixed number of spares, reacting to pressure, tracking recent demand, and a timetable from past weeks. BrowserPool is the better of two forecasting versions, chosen the same way.</p></details>
+    <details><summary>What prices did you assume?</summary><p>$0.04 per browser-hour plus $0.001 per launch for a standard browser. Every second of every browser's life is charged. Halving or doubling the idle price barely changed the percentages.</p></details>
+    <details><summary>What happens when the forecast is wrong?</summary><p>A conventional autoscaler takes over if the forecast is missing, invalid, more than 2 minutes out of date, or has lately been worse than a moving average. Emergency starts for waiting customers can't be switched off by any autoscaler.</p></details>
+    <details><summary>How do you know the model never saw the future?</summary><p>Tests replace all future data with random values and require every input to stay exactly the same. The final data was cut out before any study could read it, and was opened once.</p></details>
+    <details><summary>Was the comparison fair to the ordinary autoscalers?</summary><p>Each adjustable one had the same number of settings to try, saw identical requests and followed the same limits. Results are also shown at equal service, so a cheaper result can't come from serving people worse.</p></details>
+    <details><summary>Is it fast enough to run live?</summary><p>One prediction takes 0.11 milliseconds or less at the 95th percentile on an Apple M5, and a decision is due every 15 seconds. The complete live path has not been measured.</p></details>
+    <details><summary>How is customer data kept apart?</summary><p>Each browser serves one session and is then destroyed. The simulator checks this after every event. In production, your platform must enforce it.</p></details>
+    <details><summary>What is missing before production?</summary><p>A connection to a real orchestrator, a live metrics feed, a prediction service, sign-in, alerts and a container. The plan goes from recording, to shadow mode, to a small canary, with rules for when to stop.</p></details>
+    <details><summary>Can we reproduce the results?</summary><p>Yes. Packages are locked, runs record checksums, and repeating one gives identical files. The <a href="{{repo}}#readme">README</a> lists the commands and how long each takes.</p></details>
+  </div>
+  <p style="margin-top:26px">Have demand logs from your own browser pool? <a href="https://sharmajai.com/contact.html">Contact Jai Sharma</a>.</p>
+</section>
+
+<section aria-labelledby="proof">
+  <h2 id="proof">What stands behind it</h2>
+  <div class="split" style="margin-top:28px">
+    <div><h3>Checked</h3><ul><li>{{tests}} automated tests, all passing.</li><li>48,000 random workloads, with every rule checked after every event.</li><li>Waiting times agree with the Erlang C queueing formula.</li><li>Final results recalculated with separate code.</li><li>{{decisions}} design decisions on record, with the alternatives.</li></ul></div>
+    <div><h3>Not proven</h3><ul><li>That savings hold on real customers or real prices.</li><li>That surges always favor forecasting. In the later check, one of four seeds showed no saving at equal service.</li><li>Anything about how a particular provider works.</li></ul></div>
+  </div>
+</section>
+
+<section aria-labelledby="run">
+  <h2 id="run">Run it yourself</h2>
+  <div class="split" style="margin-top:24px">
+    <div><p>The code is open under the MIT license. The small run works offline and takes a few seconds after setup. It needs <a href="https://docs.astral.sh/uv/">uv</a> and Make, and has been tested only on a Mac with Apple Silicon.</p><p>To try your own demand, copy a file in <a href="{{repo}}/tree/main/configs/scenarios">configs/scenarios</a> and change its rates, start-up times and prices.</p></div>
+    <pre><code>git clone {{repo}}.git
+cd browserpool
+brew install libomp   # Mac only
+make setup            # install locked packages
+make smoke            # run everything, small
+make check            # run every test</code></pre>
+  </div>
+</section>
+
+<section aria-labelledby="reports">
+  <h2 id="reports">Read the reports</h2>
+  <p class="intro">The same project, told three ways. Read them here or download them for Word.</p>
+  <div class="reports">
+    <div><h3>Simple guide</h3><p>For everyone. Everyday words, pictures and a word list.</p><div class="row"><a href="docs/simple-guide.html">Read</a><a href="reports/1-simple-guide.docx" download>Download</a></div></div>
+    <div><h3>Technical report</h3><p>For engineers. Method, results with confidence intervals, and limits.</p><div class="row"><a href="docs/technical-report.html">Read</a><a href="reports/2-technical-report.docx" download>Download</a></div></div>
+    <div><h3>Complete documentation</h3><p>For the full record. Every experiment, decision, daily log and result table.</p><div class="row"><a href="docs/complete-documentation.html">Read</a><a href="reports/3-complete-documentation.docx" download>Download</a></div></div>
+  </div>
+</section>
+</div>
+</main>
+{{footer}}
+<script type="application/json" id="data">/*DATA*/</script>
+<script src="app.js?v={{version}}"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+scenario_id: w09-dwell-shift
+description: Arrivals stay the same but sessions become much longer.
+trace:
+  arrivals:
+    base_rate_per_s: 0.12
+  dwell:
+    long_share: 0.05
+    shift: {at_day: 30, long_share: 0.4}

@@ -1,0 +1,12 @@
+# Frozen on 2026-12-21, before any policy or model was tuned.
+# Days are counted from the start of each 56-day trace.
+train_days: [0, 28]
+validation_days: [28, 38]
+calibration_days: [38, 45]
+test_days: [45, 56]
+# Labels that look ahead are dropped this close to a boundary (longest horizon plus delay).
+purge_s: 180
+development_seeds: [11, 17, 23]
+validation_seeds: [31, 37, 41, 43]
+test_seeds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
+unseen_family_seeds: [201, 202, 203, 204, 205]

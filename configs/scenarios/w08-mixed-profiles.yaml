@@ -1,0 +1,18 @@
+scenario_id: w08-mixed-profiles
+description: Standard and heavy browsers compete for the same hosts.
+trace:
+  arrivals:
+    base_rate_per_s: 0.2
+    daily_amplitude: 0.5
+  profile_shares: {standard: 0.8, heavy: 0.2}
+simulator:
+  hosts: 6
+  host_cpu_millicores: 16000
+  host_memory_mb: 32768
+  profiles:
+    standard: {}
+    heavy:
+      cpu_millicores: 4000
+      memory_mb: 6144
+      price_factor: 4
+      boot: {kind: lognormal, median_s: 3, p95_s: 12, max_s: 60}

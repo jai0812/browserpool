@@ -1,0 +1,17 @@
+scenario_id: w15-unseen
+description: A family kept for the final test. Evening peak in another time zone, busy weekends, half-hour surges and small jobs every four hours.
+trace:
+  arrivals:
+    base_rate_per_s: 0.15
+    timezone: Asia/Tokyo
+    daily_amplitude: 0.6
+    peak_hour: 21
+    weekend_factor: 1.5
+    bursts: {factor: 3, mean_calm_s: 14400, mean_burst_s: 1800}
+    batches:
+      - {hour: 0, weekdays: [0, 1, 2, 3, 4, 5, 6], size: 25, spread_s: 15}
+      - {hour: 4, weekdays: [0, 1, 2, 3, 4, 5, 6], size: 25, spread_s: 15}
+      - {hour: 8, weekdays: [0, 1, 2, 3, 4, 5, 6], size: 25, spread_s: 15}
+      - {hour: 12, weekdays: [0, 1, 2, 3, 4, 5, 6], size: 25, spread_s: 15}
+      - {hour: 16, weekdays: [0, 1, 2, 3, 4, 5, 6], size: 25, spread_s: 15}
+      - {hour: 20, weekdays: [0, 1, 2, 3, 4, 5, 6], size: 25, spread_s: 15}

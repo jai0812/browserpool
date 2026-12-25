@@ -1,0 +1,14 @@
+scenario_id: x02-lost-metrics
+description: Late counts, with gaps while demand is rising steeply.
+trace:
+  arrivals:
+    base_rate_per_s: 0.2
+    daily_amplitude: 0.8
+telemetry:
+  delay_s: 30
+  gaps:
+    # Days 28 to 31, two hours each from 12:00 UTC (7:00 in New York).
+    - {start_s: 2462400, end_s: 2469600}
+    - {start_s: 2548800, end_s: 2556000}
+    - {start_s: 2635200, end_s: 2642400}
+    - {start_s: 2721600, end_s: 2728800}

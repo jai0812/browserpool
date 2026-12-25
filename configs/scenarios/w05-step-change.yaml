@@ -1,0 +1,7 @@
+scenario_id: w05-step-change
+description: Average demand rises sharply and stays high.
+trace:
+  arrivals:
+    base_rate_per_s: 0.15
+    daily_amplitude: 0.3
+    step: {at_day: 30, factor: 2.5}

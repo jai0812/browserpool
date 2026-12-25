@@ -1,0 +1,7 @@
+scenario_id: w07-long-sessions
+description: Heavy-tailed sessions, so occupancy matters more than arrivals.
+trace:
+  arrivals:
+    base_rate_per_s: 0.1
+    daily_amplitude: 0.4
+  dwell: {long_share: 0.4}

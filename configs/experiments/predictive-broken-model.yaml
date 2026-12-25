@@ -1,0 +1,13 @@
+# E10: a model that cannot follow demand, with and without the drift guard.
+comparison_id: predictive-broken-model
+splits: ../splits.yaml
+forecast_settings: ../forecast-settings.yaml
+scenarios:
+  - ../scenarios/w05-step-change.yaml
+  - ../stress/x03-falling-demand.yaml
+tune: {seeds: [11, 17], days: [28, 32]}
+evaluate: {seeds: [23], days: [28, 32]}
+candidates_per_policy: 24
+grids:
+  - {kind: cold}
+  - {kind: predictive_point, model: constant, refit: never, guard: [true, false], safety: [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]}

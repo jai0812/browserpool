@@ -1,0 +1,5 @@
+scenario_id: w01-stationary
+description: Constant Poisson demand. A forecaster should find no pattern here.
+trace:
+  arrivals:
+    base_rate_per_s: 0.2

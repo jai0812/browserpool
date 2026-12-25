@@ -1,0 +1,38 @@
+# Development comparison of predictive and conventional policies (E03, P0-P6 and P9).
+# Written before any predictive policy was scored. The main questions:
+# 1. Does the better of P5 and P6 cost less above cold start than the best conventional
+#    policy, while meeting the same targets on new seeds?
+# 2. How much of the gain available from knowing the true rate (`true_rate`) is reached?
+# Conventional grids match baselines-development.yaml. `predictive_point` tries the same
+# reserves as `target_tracking`, with a choice of model in place of a choice of half-life.
+comparison_id: predictive-development
+splits: ../splits.yaml
+forecast_settings: ../forecast-settings.yaml
+scenarios:
+  - ../scenarios/w01-stationary.yaml
+  - ../scenarios/w02-seasonal.yaml
+  - ../scenarios/w03-scheduled-batches.yaml
+  - ../scenarios/w04-random-pulses.yaml
+  - ../scenarios/w05-step-change.yaml
+  - ../scenarios/w06-clustered-bursts.yaml
+  - ../scenarios/w07-long-sessions.yaml
+  - ../scenarios/w08-mixed-profiles.yaml
+  - ../scenarios/w09-dwell-shift.yaml
+  - ../scenarios/w10-quiet-hours.yaml
+  - ../scenarios/w11-slow-failing-boots.yaml
+  - ../scenarios/w12-capacity-cap.yaml
+  - ../scenarios/w13-telemetry-defects.yaml
+  - ../scenarios/w14-combined.yaml
+tune: {seeds: [11], days: [28, 32]}
+evaluate: {seeds: [17, 23], days: [28, 32]}
+candidates_per_policy: 24
+grids:
+  - {kind: cold}
+  - kind: fixed
+    target: [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 21, 24, 28, 32, 37, 43, 50, 60, 70, 85, 100]
+  - {kind: reactive, low_ready: [0.1, 0.2, 0.35, 0.5], grow: [1.5, 2.0], calm_s: [60, 300, 900]}
+  - {kind: target_tracking, half_life_s: [60, 300, 900], safety: [0, 0.5, 1, 1.5, 2, 2.5, 3, 4], buffer: 0}
+  - {kind: scheduled, quantile: [0.5, 0.95, 1.0], scale: [0.4, 0.5, 0.6, 0.7, 0.85, 1.0, 1.3, 1.6]}
+  - {kind: predictive_point, model: [seasonal_naive, poisson_linear, tree_poisson], safety: [0, 0.5, 1, 1.5, 2, 2.5, 3, 4]}
+  - {kind: predictive_quantile, model: [poisson_linear, tree_poisson, tree_quantile], level: [0.6, 0.7, 0.8, 0.88, 0.94, 0.97, 0.99, 0.999]}
+  - {kind: true_rate, safety: [0, 0.5, 1, 1.5, 2, 2.5, 3, 4], buffer: [0, 1, 2]}

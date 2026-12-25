@@ -1,0 +1,11 @@
+scenario_id: w13-telemetry-defects
+description: Normal demand seen through delayed and missing metrics.
+trace:
+  arrivals:
+    base_rate_per_s: 0.2
+    daily_amplitude: 0.5
+telemetry:
+  delay_s: 30
+  gaps:
+    - {start_s: 32400, end_s: 34200}
+    - {start_s: 4186800, end_s: 4190400}

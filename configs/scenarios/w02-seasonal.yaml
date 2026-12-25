@@ -1,0 +1,7 @@
+scenario_id: w02-seasonal
+description: Daily and weekly cycles, with quieter weekends.
+trace:
+  arrivals:
+    base_rate_per_s: 0.2
+    daily_amplitude: 0.7
+    weekend_factor: 0.4

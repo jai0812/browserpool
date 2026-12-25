@@ -1,0 +1,116 @@
+# Model settings chosen in the development forecast study (tuning seed 11, days 28-38):
+# artifacts/forecasts/forecasts-development-8ebb2e2706b7/tuning.csv
+# `default` fills in scenarios, profiles and models that are not listed.
+default:
+  standard:
+    constant: {}
+    persistence: {}
+    seasonal_naive: {"from": season_wide}
+    ewma: {"half_life_s": 300}
+    poisson_linear: {"alpha": 0.01}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+w01-stationary:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 900}
+    poisson_linear: {"alpha": 1}
+    tree_poisson: {"min_data_in_leaf": 500, "num_leaves": 31, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 500, "num_leaves": 31, "relative": false}
+w02-seasonal:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 600}
+    poisson_linear: {"alpha": 0.0001}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 31, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+w03-scheduled-batches:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 900}
+    poisson_linear: {"alpha": 0.001}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+w04-random-pulses:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 60}
+    poisson_linear: {"alpha": 0.0001}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": true}
+    tree_quantile: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+w05-step-change:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 900}
+    poisson_linear: {"alpha": 1}
+    tree_poisson: {"min_data_in_leaf": 500, "num_leaves": 31, "relative": true}
+    tree_quantile: {"min_data_in_leaf": 500, "num_leaves": 31, "relative": true}
+w06-clustered-bursts:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 60}
+    poisson_linear: {"alpha": 0.01}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 31, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+w07-long-sessions:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 900}
+    poisson_linear: {"alpha": 0.01}
+    tree_poisson: {"min_data_in_leaf": 500, "num_leaves": 7, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+w08-mixed-profiles:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 900}
+    poisson_linear: {"alpha": 0.1}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+  heavy:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 1800}
+    poisson_linear: {"alpha": 0.03}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 500, "num_leaves": 7, "relative": false}
+w09-dwell-shift:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 1800}
+    poisson_linear: {"alpha": 0.0001}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+w10-quiet-hours:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 300}
+    poisson_linear: {"alpha": 1}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 7, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 500, "num_leaves": 7, "relative": false}
+w11-slow-failing-boots:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 900}
+    poisson_linear: {"alpha": 0.03}
+    tree_poisson: {"min_data_in_leaf": 500, "num_leaves": 7, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 500, "num_leaves": 7, "relative": false}
+w12-capacity-cap:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 600}
+    poisson_linear: {"alpha": 0.01}
+    tree_poisson: {"min_data_in_leaf": 500, "num_leaves": 31, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 500, "num_leaves": 31, "relative": false}
+w13-telemetry-defects:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 600}
+    poisson_linear: {"alpha": 0.01}
+    tree_poisson: {"min_data_in_leaf": 100, "num_leaves": 31, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 500, "num_leaves": 7, "relative": false}
+w14-combined:
+  standard:
+    seasonal_naive: {"from": "season_wide"}
+    ewma: {"half_life_s": 60}
+    poisson_linear: {"alpha": 0.01}
+    tree_poisson: {"min_data_in_leaf": 500, "num_leaves": 31, "relative": false}
+    tree_quantile: {"min_data_in_leaf": 500, "num_leaves": 31, "relative": false}

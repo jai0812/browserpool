@@ -1,0 +1,9 @@
+scenario_id: w12-capacity-cap
+description: Peak demand exceeds the platform's capacity.
+trace:
+  arrivals:
+    base_rate_per_s: 0.4
+    daily_amplitude: 0.8
+simulator:
+  max_instances: 60
+  max_queue: 50

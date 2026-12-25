@@ -1,0 +1,7 @@
+scenario_id: w06-clustered-bursts
+description: Markov-modulated bursts with extra minute-to-minute variation.
+trace:
+  arrivals:
+    base_rate_per_s: 0.12
+    overdispersion_shape: 4
+    bursts: {factor: 6, mean_calm_s: 1800, mean_burst_s: 240}

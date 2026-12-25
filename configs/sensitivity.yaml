@@ -1,0 +1,36 @@
+# E08: do the savings depend on assumed prices, start-up times, session lengths or traffic?
+# Written on 2026-12-24, before any of these replays. Development seeds and days only.
+# One thing changes at a time. Every policy is retuned for every condition.
+plan_id: sensitivity
+splits: splits.yaml
+forecast_settings: forecast-settings.yaml
+# Targets, claim rules and reserve settings are those of the final test.
+final_plan: final-test.yaml
+# Every policy has the same 24 settings to try as in Phase 4.
+comparison: experiments/predictive-validation.yaml
+# The three primary scenarios, and smooth demand, where forecasts have not helped so far.
+scenarios:
+  - scenarios/w02-seasonal.yaml
+  - scenarios/w03-scheduled-batches.yaml
+  - scenarios/w04-random-pulses.yaml
+  - scenarios/w14-combined.yaml
+tune: {seeds: [11, 17, 23], days: [28, 35]}
+evaluate: {seeds: [31, 37, 41, 43], days: [28, 35]}
+# Factors on the usual assumptions. Fleet limits grow with traffic and session length, so that
+# a shortage of machines is not mistaken for an effect of scale.
+conditions:
+  - {name: usual}
+  - {name: boot-1s, boot: 0.5}      # median 1 s, 95% within 4 s
+  - {name: boot-3s, boot: 1.5}      # median 3 s, 95% within 12 s
+  - {name: boot-10s, boot: 5}       # median 10 s, 95% within 40 s
+  - {name: sessions-half, sessions: 0.5}
+  - {name: sessions-double, sessions: 2}
+  - {name: traffic-quarter, traffic: 0.25}
+  - {name: traffic-4x, traffic: 4}
+# Factors on the price of an idle browser-hour and on the fee per launch, for the usual
+# condition. Multiplying every price by the same number cannot change a percentage.
+prices:
+  - {name: free-launches, launch: 0}
+  - {name: launches-5x, launch: 5}
+  - {name: idle-half, idle: 0.5}
+  - {name: idle-double, idle: 2}

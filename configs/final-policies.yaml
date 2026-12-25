@@ -1,0 +1,528 @@
+# Made by `browserpool freeze-policies` from tuning seeds only. Do not edit.
+source: predictive-validation-984841e92ed0
+scenarios:
+  w01-stationary:
+    met_targets: true
+    conventional: target_tracking
+    predictive: predictive_point
+    policies:
+      cold: {}
+      fixed:
+        target: 7
+      reactive:
+        calm_s: 300.0
+        grow: 1.5
+        low_ready: 0.1
+      target_tracking:
+        buffer: 0
+        half_life_s: 300.0
+        safety: 0.75
+      scheduled:
+        buffer: 0
+        quantile: 0.95
+        scale: 0.5
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: seasonal_naive
+        refit: daily
+        safety: 0.75
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.84
+        model: tree_poisson
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 0.75
+  w02-seasonal:
+    met_targets: true
+    conventional: scheduled
+    predictive: predictive_point
+    policies:
+      cold: {}
+      fixed:
+        target: 9
+      reactive:
+        calm_s: 300.0
+        grow: 1.5
+        low_ready: 0.1
+      target_tracking:
+        buffer: 0
+        half_life_s: 900.0
+        safety: 0.75
+      scheduled:
+        buffer: 0
+        quantile: 0.5
+        scale: 0.6
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: tree_poisson
+        refit: daily
+        safety: 0.75
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.84
+        model: tree_poisson
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 0.75
+  w03-scheduled-batches:
+    met_targets: true
+    conventional: scheduled
+    predictive: predictive_point
+    policies:
+      cold: {}
+      fixed:
+        target: 9
+      reactive:
+        calm_s: 900.0
+        grow: 2.0
+        low_ready: 0.2
+      target_tracking:
+        buffer: 0
+        half_life_s: 60.0
+        safety: 2.5
+      scheduled:
+        buffer: 0
+        quantile: 0.5
+        scale: 0.7
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: tree_poisson
+        refit: daily
+        safety: 1.25
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.93
+        model: tree_poisson
+        refit: daily
+      true_rate:
+        buffer: 1
+        safety: 0.5
+  w04-random-pulses:
+    met_targets: true
+    conventional: target_tracking
+    predictive: predictive_point
+    policies:
+      cold: {}
+      fixed:
+        target: 28
+      reactive:
+        calm_s: 60.0
+        grow: 2.0
+        low_ready: 0.35
+      target_tracking:
+        buffer: 0
+        half_life_s: 60.0
+        safety: 2.5
+      scheduled:
+        buffer: 0
+        quantile: 0.95
+        scale: 1.6
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: tree_poisson
+        refit: daily
+        safety: 1.0
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.89
+        model: tree_poisson
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 0.75
+  w05-step-change:
+    met_targets: true
+    conventional: target_tracking
+    predictive: predictive_quantile
+    policies:
+      cold: {}
+      fixed:
+        target: 12
+      reactive:
+        calm_s: 300.0
+        grow: 1.5
+        low_ready: 0.1
+      target_tracking:
+        buffer: 0
+        half_life_s: 900.0
+        safety: 0.75
+      scheduled:
+        buffer: 0
+        quantile: 0.95
+        scale: 0.8
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: poisson_linear
+        refit: daily
+        safety: 0.75
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.78
+        model: poisson_linear
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 0.75
+  w06-clustered-bursts:
+    met_targets: true
+    conventional: target_tracking
+    predictive: predictive_quantile
+    policies:
+      cold: {}
+      fixed:
+        target: 24
+      reactive:
+        calm_s: 300.0
+        grow: 2.0
+        low_ready: 0.2
+      target_tracking:
+        buffer: 0
+        half_life_s: 60.0
+        safety: 4.0
+      scheduled:
+        buffer: 0
+        quantile: 0.95
+        scale: 0.6
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: tree_poisson
+        refit: daily
+        safety: 4.0
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.97
+        model: tree_poisson
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 1.0
+  w07-long-sessions:
+    met_targets: true
+    conventional: target_tracking
+    predictive: predictive_point
+    policies:
+      cold: {}
+      fixed:
+        target: 5
+      reactive:
+        calm_s: 300.0
+        grow: 1.5
+        low_ready: 0.1
+      target_tracking:
+        buffer: 0
+        half_life_s: 900.0
+        safety: 1.25
+      scheduled:
+        buffer: 0
+        quantile: 0.95
+        scale: 0.5
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: seasonal_naive
+        refit: daily
+        safety: 1.25
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.93
+        model: poisson_linear
+        refit: daily
+      true_rate:
+        buffer: 1
+        safety: 0.5
+  w08-mixed-profiles:
+    met_targets: true
+    conventional: target_tracking
+    predictive: predictive_quantile
+    policies:
+      cold: {}
+      fixed:
+        target: 7
+      reactive:
+        calm_s: 900.0
+        grow: 1.5
+        low_ready: 0.1
+      target_tracking:
+        buffer: 0
+        half_life_s: 900.0
+        safety: 1.25
+      scheduled:
+        buffer: 0
+        quantile: 0.5
+        scale: 0.7
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: poisson_linear
+        refit: daily
+        safety: 1.25
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.93
+        model: poisson_linear
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 1.25
+  w09-dwell-shift:
+    met_targets: true
+    conventional: scheduled
+    predictive: predictive_quantile
+    policies:
+      cold: {}
+      fixed:
+        target: 5
+      reactive:
+        calm_s: 300.0
+        grow: 1.5
+        low_ready: 0.1
+      target_tracking:
+        buffer: 0
+        half_life_s: 900.0
+        safety: 1.0
+      scheduled:
+        buffer: 0
+        quantile: 0.5
+        scale: 0.6
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: seasonal_naive
+        refit: daily
+        safety: 1.0
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.89
+        model: seasonal_naive
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 1.0
+  w10-quiet-hours:
+    met_targets: true
+    conventional: scheduled
+    predictive: predictive_point
+    policies:
+      cold: {}
+      fixed:
+        target: 9
+      reactive:
+        calm_s: 300.0
+        grow: 1.5
+        low_ready: 0.1
+      target_tracking:
+        buffer: 0
+        half_life_s: 300.0
+        safety: 0.75
+      scheduled:
+        buffer: 0
+        quantile: 0.5
+        scale: 0.6
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: seasonal_naive
+        refit: daily
+        safety: 0.75
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.84
+        model: tree_poisson
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 0.75
+  w11-slow-failing-boots:
+    met_targets: true
+    conventional: target_tracking
+    predictive: predictive_point
+    policies:
+      cold: {}
+      fixed:
+        target: 8
+      reactive:
+        calm_s: 300.0
+        grow: 1.5
+        low_ready: 0.1
+      target_tracking:
+        buffer: 0
+        half_life_s: 900.0
+        safety: 0.75
+      scheduled:
+        buffer: 0
+        quantile: 0.5
+        scale: 0.6
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: seasonal_naive
+        refit: daily
+        safety: 0.75
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.84
+        model: poisson_linear
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 0.75
+  w12-capacity-cap:
+    met_targets: false
+    conventional: fixed
+    predictive: predictive_point
+    policies:
+      cold: {}
+      fixed:
+        target: 43
+      reactive:
+        calm_s: 900.0
+        grow: 2.0
+        low_ready: 0.5
+      target_tracking:
+        buffer: 0
+        half_life_s: 300.0
+        safety: 2.0
+      scheduled:
+        buffer: 0
+        quantile: 0.5
+        scale: 0.9
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: tree_poisson
+        refit: daily
+        safety: 2.0
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.97
+        model: tree_poisson
+        refit: daily
+      true_rate:
+        buffer: 2
+        safety: 2.0
+  w13-telemetry-defects:
+    met_targets: true
+    conventional: target_tracking
+    predictive: predictive_point
+    policies:
+      cold: {}
+      fixed:
+        target: 8
+      reactive:
+        calm_s: 300.0
+        grow: 1.5
+        low_ready: 0.1
+      target_tracking:
+        buffer: 0
+        half_life_s: 900.0
+        safety: 0.75
+      scheduled:
+        buffer: 0
+        quantile: 0.5
+        scale: 0.6
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: tree_poisson
+        refit: daily
+        safety: 0.75
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.84
+        model: seasonal_naive
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 0.75
+  w14-combined:
+    met_targets: true
+    conventional: target_tracking
+    predictive: predictive_quantile
+    policies:
+      cold: {}
+      fixed:
+        target: 21
+      reactive:
+        calm_s: 300.0
+        grow: 1.5
+        low_ready: 0.2
+      target_tracking:
+        buffer: 0
+        half_life_s: 60.0
+        safety: 2.5
+      scheduled:
+        buffer: 0
+        quantile: 0.95
+        scale: 0.7
+      predictive_point:
+        buffer: 0
+        guard: true
+        model: tree_poisson
+        refit: daily
+        safety: 2.0
+      predictive_quantile:
+        buffer: 0
+        guard: true
+        level: 0.93
+        model: tree_poisson
+        refit: daily
+      true_rate:
+        buffer: 0
+        safety: 1.0
+transfer:
+  met_targets: true
+  conventional: target_tracking
+  predictive: predictive_quantile
+  policies:
+    cold: {}
+    fixed:
+      target: 28
+    reactive:
+      calm_s: 300.0
+      grow: 2.0
+      low_ready: 0.35
+    target_tracking:
+      buffer: 0
+      half_life_s: 60.0
+      safety: 4.0
+    scheduled:
+      buffer: 0
+      quantile: 0.95
+      scale: 0.8
+    predictive_point:
+      buffer: 0
+      guard: true
+      model: tree_poisson
+      refit: daily
+      safety: 4.0
+    predictive_quantile:
+      buffer: 0
+      guard: true
+      level: 0.97
+      model: tree_poisson
+      refit: daily
+    true_rate:
+      buffer: 1
+      safety: 0.5

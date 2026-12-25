@@ -1,0 +1,13 @@
+scenario_id: w11-slow-failing-boots
+description: Slow boots, frequent boot failures and lost hosts.
+trace:
+  arrivals:
+    base_rate_per_s: 0.2
+    daily_amplitude: 0.4
+simulator:
+  incidents:
+    - {start_s: 36000, end_s: 43200, boot_time_factor: 3, boot_failure_probability: 0.3}
+    - {start_s: 4104000, end_s: 4111200, boot_time_factor: 3, boot_failure_probability: 0.3}
+  host_faults:
+    - {at_s: 50400, host: 0, down_s: 1800}
+    - {at_s: 4190400, host: 0, down_s: 1800}

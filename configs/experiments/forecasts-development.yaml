@@ -1,0 +1,31 @@
+# Development forecast benchmark. Chosen before looking at any score:
+# - the comparison is against `ewma`, the estimate that the target-tracking policy uses;
+# - the main horizon is 30 seconds, just above the lead time of a slow boot;
+# - a simpler model is preferred if its tuning loss is within 1% of the best.
+study_id: forecasts-development
+splits: ../splits.yaml
+scenarios:
+  - ../scenarios/w01-stationary.yaml
+  - ../scenarios/w02-seasonal.yaml
+  - ../scenarios/w03-scheduled-batches.yaml
+  - ../scenarios/w04-random-pulses.yaml
+  - ../scenarios/w05-step-change.yaml
+  - ../scenarios/w06-clustered-bursts.yaml
+  - ../scenarios/w07-long-sessions.yaml
+  - ../scenarios/w08-mixed-profiles.yaml
+  - ../scenarios/w09-dwell-shift.yaml
+  - ../scenarios/w10-quiet-hours.yaml
+  - ../scenarios/w11-slow-failing-boots.yaml
+  - ../scenarios/w12-capacity-cap.yaml
+  - ../scenarios/w13-telemetry-defects.yaml
+  - ../scenarios/w14-combined.yaml
+tuning_seed: 11
+judging_seeds: [17, 23]
+models:
+  - {kind: constant}
+  - {kind: persistence}
+  - {kind: seasonal_naive, from: [day_ago, week_ago, season, season_wide]}
+  - {kind: ewma, half_life_s: [60, 120, 300, 600, 900, 1800, 3600, 7200]}
+  - {kind: poisson_linear, alpha: [0.00001, 0.0001, 0.001, 0.003, 0.01, 0.03, 0.1, 1]}
+  - {kind: tree_poisson, num_leaves: [7, 31], min_data_in_leaf: [100, 500], relative: [false, true]}
+  - {kind: tree_quantile, num_leaves: [7, 31], min_data_in_leaf: [100, 500], relative: [false, true]}

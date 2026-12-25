@@ -1,0 +1,18 @@
+# E10: incidents, missing counts and lasting changes, inside the development days.
+# These scenarios are not listed in forecast-settings.yaml, so models use default settings.
+comparison_id: predictive-stress
+splits: ../splits.yaml
+forecast_settings: ../forecast-settings.yaml
+scenarios:
+  - ../stress/x01-incidents.yaml
+  - ../stress/x02-lost-metrics.yaml
+  - ../stress/x03-falling-demand.yaml
+  - ../scenarios/w05-step-change.yaml
+tune: {seeds: [11], days: [28, 32]}
+evaluate: {seeds: [17, 23], days: [28, 32]}
+candidates_per_policy: 24
+grids:
+  - {kind: cold}
+  - {kind: target_tracking, half_life_s: [60, 300, 900], safety: [0, 0.5, 1, 1.5, 2, 2.5, 3, 4], buffer: 0}
+  - {kind: scheduled, quantile: [0.5, 0.95, 1.0], scale: [0.4, 0.5, 0.6, 0.7, 0.85, 1.0, 1.3, 1.6]}
+  - {kind: predictive_point, model: [seasonal_naive, poisson_linear, tree_poisson], safety: [0, 0.5, 1, 1.5, 2, 2.5, 3, 4]}

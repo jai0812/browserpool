@@ -1,0 +1,7 @@
+scenario_id: w10-quiet-hours
+description: Nights with no demand at all.
+trace:
+  arrivals:
+    base_rate_per_s: 0.2
+    daily_amplitude: 0.6
+    quiet_hours: {start_hour: 0, end_hour: 6}

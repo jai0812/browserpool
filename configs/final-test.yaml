@@ -1,0 +1,55 @@
+# The plan for the final test (E03 and E09), written on 2026-12-24 before any held-out data was read.
+# `browserpool final-test` rehearses it on data already used. Only --open-held-out reads the test data.
+# After that, nothing here may change: an improvement needs a new test set.
+plan_id: final-test
+splits: splits.yaml
+forecast_settings: forecast-settings.yaml
+# Chosen on tuning seeds 11, 17 and 23 alone; made by `browserpool freeze-policies`.
+policies: final-policies.yaml
+scenarios:
+  - scenarios/w01-stationary.yaml
+  - scenarios/w02-seasonal.yaml
+  - scenarios/w03-scheduled-batches.yaml
+  - scenarios/w04-random-pulses.yaml
+  - scenarios/w05-step-change.yaml
+  - scenarios/w06-clustered-bursts.yaml
+  - scenarios/w07-long-sessions.yaml
+  - scenarios/w08-mixed-profiles.yaml
+  - scenarios/w09-dwell-shift.yaml
+  - scenarios/w10-quiet-hours.yaml
+  - scenarios/w11-slow-failing-boots.yaml
+  - scenarios/w12-capacity-cap.yaml
+  - scenarios/w13-telemetry-defects.yaml
+  - scenarios/w14-combined.yaml
+# The claims under test: the three patterns where validation showed a clear saving.
+# Their intervals are widened so that all three hold together with 95% confidence.
+primary: [w03-scheduled-batches, w04-random-pulses, w14-combined]
+# timetable_days: what the scheduled policy learns from, always the 28 days before the test.
+held_out:
+  seeds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
+  unseen_seeds: [201, 202, 203, 204, 205]
+  unseen_scenario: held-out/w15-unseen.yaml
+  days: [45, 56]
+  timetable_days: [17, 45]
+rehearsal:
+  seeds: [31, 37, 41, 43]
+  unseen_seeds: [31, 37, 41, 43]
+  unseen_scenario: stress/x03-falling-demand.yaml
+  days: [34, 45]
+  timetable_days: [6, 34]
+targets: {share_within_1s: 0.99, share_by_deadline: 0.995}
+confidence: 0.95
+# Reduction in cost above cold start (ADR-009). Met only if the whole interval is beyond it.
+savings_goal: 0.15
+# The predictive policy may serve at most this much less than the conventional one.
+largest_service_drop: 0.005
+# Changes in cost wholly within this much are called practically the same.
+negligible_change: 0.02
+# Reserve settings replayed to compare both policies at exactly the same service: the target, or
+# on seeds where that is out of range, the service that the conventional policy gave as tuned.
+ladders:
+  fixed: {target: [2, 4, 6, 8, 10, 14, 18, 24, 32, 43, 60, 100]}
+  target_tracking: {safety: [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8]}
+  scheduled: {scale: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.6, 2.4]}
+  predictive_point: {safety: [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8]}
+  predictive_quantile: {level: [0.7, 0.78, 0.84, 0.89, 0.93, 0.97, 0.99, 0.999]}

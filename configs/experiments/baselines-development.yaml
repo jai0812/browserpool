@@ -1,0 +1,29 @@
+# Development only: checks that the conventional policies are strong and behave sensibly.
+# Days 28-32 follow training directly and include the shifts in W05 and W09 on day 30.
+comparison_id: baselines-development
+splits: ../splits.yaml
+scenarios:
+  - ../scenarios/w01-stationary.yaml
+  - ../scenarios/w02-seasonal.yaml
+  - ../scenarios/w03-scheduled-batches.yaml
+  - ../scenarios/w04-random-pulses.yaml
+  - ../scenarios/w05-step-change.yaml
+  - ../scenarios/w06-clustered-bursts.yaml
+  - ../scenarios/w07-long-sessions.yaml
+  - ../scenarios/w08-mixed-profiles.yaml
+  - ../scenarios/w09-dwell-shift.yaml
+  - ../scenarios/w10-quiet-hours.yaml
+  - ../scenarios/w11-slow-failing-boots.yaml
+  - ../scenarios/w12-capacity-cap.yaml
+  - ../scenarios/w13-telemetry-defects.yaml
+  - ../scenarios/w14-combined.yaml
+tune: {seeds: [11], days: [28, 32]}
+evaluate: {seeds: [17, 23], days: [28, 32]}
+candidates_per_policy: 24
+grids:
+  - {kind: cold}
+  - kind: fixed
+    target: [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 21, 24, 28, 32, 37, 43, 50, 60, 70, 85, 100]
+  - {kind: reactive, low_ready: [0.1, 0.2, 0.35, 0.5], grow: [1.5, 2.0], calm_s: [60, 300, 900]}
+  - {kind: target_tracking, half_life_s: [60, 300, 900], safety: [0, 0.5, 1, 1.5, 2, 2.5, 3, 4], buffer: 0}
+  - {kind: scheduled, quantile: [0.5, 0.95, 1.0], scale: [0.4, 0.5, 0.6, 0.7, 0.85, 1.0, 1.3, 1.6]}

@@ -1,0 +1,37 @@
+# Validation of the predictive policies (E03) on four seeds that no earlier step has used.
+# Written after predictive-development and before any of these seeds was replayed:
+# - settings are tuned on all three development seeds, so that fewer miss the target by luck;
+# - reserves are spaced more finely around the values chosen in development;
+# - tree_quantile is dropped: it takes longest to train and was no cheaper than tree_poisson.
+# The held-out test days and seeds stay locked.
+comparison_id: predictive-validation
+splits: ../splits.yaml
+forecast_settings: ../forecast-settings.yaml
+scenarios:
+  - ../scenarios/w01-stationary.yaml
+  - ../scenarios/w02-seasonal.yaml
+  - ../scenarios/w03-scheduled-batches.yaml
+  - ../scenarios/w04-random-pulses.yaml
+  - ../scenarios/w05-step-change.yaml
+  - ../scenarios/w06-clustered-bursts.yaml
+  - ../scenarios/w07-long-sessions.yaml
+  - ../scenarios/w08-mixed-profiles.yaml
+  - ../scenarios/w09-dwell-shift.yaml
+  - ../scenarios/w10-quiet-hours.yaml
+  - ../scenarios/w11-slow-failing-boots.yaml
+  - ../scenarios/w12-capacity-cap.yaml
+  - ../scenarios/w13-telemetry-defects.yaml
+  - ../scenarios/w14-combined.yaml
+tune: {seeds: [11, 17, 23], days: [28, 32]}
+evaluate: {seeds: [31, 37, 41, 43], days: [28, 32]}
+candidates_per_policy: 24
+grids:
+  - {kind: cold}
+  - kind: fixed
+    target: [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 21, 24, 28, 32, 37, 43, 50, 60, 70, 85, 100]
+  - {kind: reactive, low_ready: [0.1, 0.2, 0.35, 0.5], grow: [1.5, 2.0], calm_s: [60, 300, 900]}
+  - {kind: target_tracking, half_life_s: [60, 300, 900], safety: [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 4], buffer: 0}
+  - {kind: scheduled, quantile: [0.5, 0.95, 1.0], scale: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.6]}
+  - {kind: predictive_point, model: [seasonal_naive, poisson_linear, tree_poisson], safety: [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 4]}
+  - {kind: predictive_quantile, model: [seasonal_naive, poisson_linear, tree_poisson], level: [0.7, 0.78, 0.84, 0.89, 0.93, 0.97, 0.99, 0.999]}
+  - {kind: true_rate, safety: [0, 0.5, 0.75, 1, 1.25, 1.5, 2, 3], buffer: [0, 1, 2]}

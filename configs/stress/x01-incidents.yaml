@@ -1,0 +1,12 @@
+scenario_id: x01-incidents
+description: Like W11, with a boot incident and a lost host inside the development days.
+trace:
+  arrivals:
+    base_rate_per_s: 0.2
+    daily_amplitude: 0.4
+simulator:
+  incidents:
+    # Day 29, 17:00 to 19:00 UTC (midday in New York).
+    - {start_s: 2566800, end_s: 2574000, boot_time_factor: 3, boot_failure_probability: 0.3}
+  host_faults:
+    - {at_s: 2653200, host: 0, down_s: 1800}
