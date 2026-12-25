@@ -61,7 +61,7 @@ To answer that fairly, three things are needed: a simulator that can be trusted,
 ## Phase 7: website
 - A recorded surge shows both autoscalers side by side, browser by browser.
 - Visitors can try to beat the autoscaler, size their own pool, and explore the results and assumptions.
-- It covers the daily timeline, the challenges, questions a company would ask, and every document and report.
+- It covers the daily timeline, the challenges, frequently asked questions, and every document and report.
 - Its address is [browserpool.sharmajai.com](https://browserpool.sharmajai.com).
 
 ## In numbers
